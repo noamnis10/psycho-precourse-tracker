@@ -1,0 +1,137 @@
+# ארכיטקטורה
+
+## סטאק
+
+| תחום | בחירה |
+|---|---|
+| אפליקציה | Vite + React 19 + TypeScript (אתר סטטי, בלי ספריית ניווט) |
+| בדיקות | Vitest (בדיקות יחידה לפונקציות טהורות) |
+| נתונים משותפים | Supabase (Postgres, תוכנית חינמית), דרך `supabase-js` ופונקציות RPC |
+| גיבוי מקומי | `localStorage` |
+| PWA | `vite-plugin-pwa` (manifest + service worker, עדכון אוטומטי) |
+| גופן | Heebo דרך `@fontsource/heebo` (מקומי, עובד בלי רשת) |
+| פריסה | GitHub Pages דרך GitHub Actions |
+
+## מבנה הריפו
+
+```
+.
+├─ README.md                  כניסה ראשית
+├─ CLAUDE.md                  הנחיות לעבודה עם Claude Code על הריפו
+├─ docs/                      התיעוד (כולל screenshots/)
+├─ src/
+│  ├─ config/plan.ts          הקובץ היחיד שמעדכנים: תאריכים, פרקים, משקלים, שעות תזכורות
+│  ├─ lib/                    לוגיקה טהורה, בלי React
+│  │  ├─ dates.ts             "היום" לפי ירושלים, שבתות, ספירת ימי לימוד
+│  │  ├─ weights.ts           משקל כל חלק (44 חלקים)
+│  │  ├─ pace.ts              מנוע הקצב: יעד יומי, מד מצב, מצבי תקופה  (+ pace.test.ts)
+│  │  ├─ streaks.ts           רצף מילים, ימים מלאים, מונה טקסטים        (+ streaks.test.ts)
+│  │  ├─ ics.ts               מחולל קובץ לוח השנה                       (+ ics.test.ts)
+│  │  ├─ supabase.ts          לקוח Supabase ועטיפות ל-4 פונקציות ה-RPC
+│  │  ├─ session.ts           זיהוי plan ו-role מהכתובת, שמירה ב-localStorage
+│  │  ├─ model.ts             44 החלקים, נבנים פעם אחת מהקונפיג
+│  │  ├─ labels.ts            טקסטים בעברית (ימים, סטטוסים)
+│  │  └─ useToday.ts          hook ל"היום" שמתעדכן בחצות ובחזרה לאפליקציה
+│  ├─ state/
+│  │  ├─ progress.ts          מבנה מצב ההתקדמות ופעולות הסימון (טהור)
+│  │  └─ useProgress.ts       hooks: אחסון, סנכרון והודעות
+│  ├─ screens/                Today · Progress · Encourage · Entry
+│  ├─ components/             כרטיסים ורכיבי UI קטנים
+│  └─ styles/app.css          כל העיצוב (משתני צבע בראש הקובץ)
+├─ supabase/schema.sql        טבלאות, RLS ופונקציות גישה
+├─ scripts/
+│  ├─ generate-ics.ts         npm run ics
+│  └─ generate-icons.mjs      npm run icons (דורש Playwright)
+├─ public/                    אייקונים, reminders.ics (נוצר)
+└─ .github/workflows/         deploy.yml (פריסה), ci.yml (בדיקות ב-PR)
+```
+
+**כלל מנחה:** כל הלוגיקה החשובה (`src/lib`) היא פונקציות טהורות בלי תלות ב־React, בדפדפן או ברשת, ולכן קל לבדוק אותה.
+רכיבי React רק מציגים ומחברים.
+
+## זרימת נתונים
+
+```mermaid
+flowchart LR
+  UI[מסכים ורכיבים] -- mutate --> HP[useProgress]
+  HP -- שמירה מיידית --> LS[(localStorage)]
+  HP -- debounce 500ms / כל 30s / בחזרה לטאב / online --> SYNC{סנכרון}
+  SYNC -- save_state / get_state --> RPC[Supabase RPC]
+  RPC --> DB[(plans, messages)]
+  UI -- מחשב מתוך state --> ENGINE[lib/pace.ts]
+```
+
+המסך לא שומר דבר בעצמו: הוא קורא `mutate(fn)`, וה־hook שומר ב־`localStorage` מיד, מסמן "dirty" ושולח לשרת כשיש רשת.
+כל מה שמוצג (יעד היום, מד מצב, רצף) **מחושב מחדש מהמצב** בכל רינדור, ואין ערכים נגזרים שנשמרים.
+
+## מודל הנתונים
+
+### מצב ההתקדמות (מסמך JSON אחד, `src/state/progress.ts`)
+
+```ts
+{
+  v: 1,
+  done:     { "8:study": "2026-12-10" },        // מפתח חלק → תאריך השלמה (אין מפתח = לא הושלם)
+  words:    { "2026-12-10": [true,true,false,false] },  // תאריך → 4 סבבים
+  texts:    { "2026-12-10": true },             // תאריך → נקרא טקסט
+  extra:    { "2026-12-10": 1 },                // כמה חלקים נוספים ביקשה ב"רוצה להמשיך?"
+  reviewed: { "4": "2027-01-21" },              // ימי חזרה: מספר פרק → "חזרתי"
+  updatedAt: "2026-12-10T08:30:00.000Z"
+}
+```
+
+מפתח חלק: `"<מספר פרק>:study"` או `"<מספר פרק>:practice"`.
+**שמירת תאריך השלמה (ולא רק true/false)** היא ההחלטה המרכזית: היא מאפשרת לקבע את יעד היום, לחשב את מד המצב, ולבטל סימון. ראו [DECISIONS.md](DECISIONS.md).
+
+### Supabase
+
+שתי טבלאות: `plans(plan_id, state jsonb, updated_at)` ו־`messages(id, plan_id, body, created_at)`.
+אין גישה ישירה אליהן. פירוט, ארבע פונקציות ה־RPC ומודל האבטחה ב־[SUPABASE.md](SUPABASE.md).
+
+## זהות וסשן
+
+- `?plan=<uuid>` מזהה את התוכנית, ו־`&role=partner` מעביר לתצוגת קריאה בלבד.
+- `src/lib/session.ts` שומר את שניהם ב־`localStorage` (`psy:plan`, `psy:role`), כך שפתיחה ללא פרמטרים ממשיכה מאותו מקום.
+- **באייפון, Safari והאפליקציה שמוספה למסך הבית לא חולקים `localStorage`.** לכן, אם האפליקציה נפתחת בלי plan, מוצג מסך כניסה שבו מדביקים את הקישור פעם אחת.
+- אין plan ויש שרת מוגדר → מסך כניסה. אין שרת מוגדר → עובד מקומית עם plan בשם `local`.
+- plan שלא קיים בשרת → מסך "הקישור לא מזוהה".
+
+מפתחות `localStorage`: `psy:plan`, `psy:role`, `psy:state:<plan>` (המצב), `psy:dirty:<plan>` (יש שינויים שלא נשלחו).
+
+## סנכרון (`src/state/useProgress.ts`)
+
+כותבת אחת בלבד, ולכן **"הכותב האחרון מנצח"** על המסמך כולו, ללא מיזוג חכם:
+
+1. כל שינוי נשמר מיד ב־`localStorage` ומסמן `dirty`.
+2. אחרי 500ms (debounce), ואם יש רשת, נשלח לשרת (`save_state`). ה־dirty מתנקה רק אם המצב לא השתנה בזמן השליחה.
+3. אם אין שינויים מקומיים: מושכים מהשרת (`get_state`), ואם ה־`updatedAt` שלו חדש יותר מהמקומי, מאמצים אותו.
+4. הסנכרון רץ בטעינה, כל 30 שניות, בחזרה לטאב ובאירוע `online`.
+5. בלי רשת: הכול ממשיך לעבוד מקומית, והסטטוס בתחתית המסך אומר "אין רשת".
+6. בן הזוג (`readOnly`) רק מושך, אף פעם לא כותב.
+
+**מגבלה ידועה:** עריכה במקביל משני מכשירים בלי רשת תיפתר לטובת הכתיבה האחרונה. זה מקרה נדיר עם משתמשת אחת.
+
+הודעות עידוד נמשכות באותו קצב (`useMessages`), מתוך הפונקציה `list_messages`.
+
+## זמן ואזור זמן
+
+כל תאריך הוא מחרוזת `YYYY-MM-DD` של לוח השנה בירושלים. `todayKey()` ב־`src/lib/dates.ts` מחשב "היום" דרך `Intl.DateTimeFormat` עם `timeZone: 'Asia/Jerusalem'`, בלי קשר לאזור הזמן של המכשיר.
+יום מתחלף בחצות שעון ירושלים. `useToday` מתעדכן כל 30 שניות ובחזרה לאפליקציה.
+בשבת: `weekday(key) === 6`. חישובי תאריכים נעשים ב־UTC על תאריכי לוח שנה, ולכן אין בעיות של שעון קיץ.
+
+## PWA
+
+- `vite-plugin-pwa` מייצר `manifest.webmanifest` (`dir: rtl`, `lang: he`, `display: standalone`) ו־service worker שמאחסן את כל קבצי האתר, כך שהאפליקציה נפתחת גם בלי רשת.
+- `base` הוא `/psycho-precourse-tracker/` (תיקון נדרש ל־GitHub Pages). אם משנים את שם הריפו, צריך לעדכן אותו ב־`vite.config.ts`, ב־`index.html` וב־`SITE_URL` (ראו [DEPLOYMENT.md](DEPLOYMENT.md#כתובת-בסיס-ושם-הריפו)).
+- האייפון משתמש ב־`apple-touch-icon.png`. האייקונים נוצרים מ־`public/icon.svg` בעזרת `npm run icons`.
+
+## עיצוב
+
+קובץ CSS אחד (`src/styles/app.css`) עם משתנים בראש הקובץ. צבע מוביל אחד (`--primary`), רקע חם ורגוע, כרטיסים עם פינות מעוגלות, אזורי לחיצה של 46–68px.
+`prefers-reduced-motion` מכובד. אין ספריית UI חיצונית.
+
+## בדיקות
+
+- `npm test` מריץ Vitest על `src/**/*.test.ts`: מנוע הקצב, רצפים, תאריכים ואזור זמן, ומחולל ה־ICS.
+- ה־`.github/workflows/deploy.yml` מריץ את הבדיקות לפני כל פריסה, ו־`ci.yml` מריץ typecheck, בדיקות ובנייה על כל Pull Request.
+- ל־UI אין בדיקות אוטומטיות בריפו. הוא נבדק ידנית בדפדפן (מסך אייפון, תאריכים מדומים).
