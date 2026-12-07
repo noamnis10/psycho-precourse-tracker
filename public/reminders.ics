@@ -1,0 +1,128 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//psycho-precourse-tracker//HE
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:פסיכומטרי
+X-WR-TIMEZONE:Asia/Jerusalem
+BEGIN:VTIMEZONE
+TZID:Asia/Jerusalem
+BEGIN:STANDARD
+DTSTART:19701025T020000
+TZOFFSETFROM:+0300
+TZOFFSETTO:+0200
+TZNAME:IST
+RRULE:FREQ=YEARLY;BYMONTH=10;BYDAY=-1SU
+END:STANDARD
+BEGIN:DAYLIGHT
+DTSTART:19700327T020000
+TZOFFSETFROM:+0200
+TZOFFSETTO:+0300
+TZNAME:IDT
+RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=FR;BYMONTHDAY=23,24,25,26,27,28,29
+END:DAYLIGHT
+END:VTIMEZONE
+BEGIN:VEVENT
+UID:words-1@psycho-precourse-tracker
+DTSTAMP:20261201T000000Z
+DTSTART;TZID=Asia/Jerusalem:20261208T080000
+DTEND;TZID=Asia/Jerusalem:20261208T081500
+RRULE:FREQ=DAILY;UNTIL=20270123T215959Z
+SUMMARY:הגיע הזמן ללמוד מילים 📚
+DESCRIPTION:הגיע הזמן ללמוד מילים 📚\nhttps://noamnis10
+ .github.io/psycho-precourse-tracker/
+URL:https://noamnis10.github.io/psycho-precourse-tracker/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:הגיע הזמן ללמוד מילים 📚
+TRIGGER:PT0S
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:words-2@psycho-precourse-tracker
+DTSTAMP:20261201T000000Z
+DTSTART;TZID=Asia/Jerusalem:20261208T130000
+DTEND;TZID=Asia/Jerusalem:20261208T131500
+RRULE:FREQ=DAILY;UNTIL=20270123T215959Z
+SUMMARY:הגיע הזמן ללמוד מילים 📚
+DESCRIPTION:הגיע הזמן ללמוד מילים 📚\nhttps://noamnis10
+ .github.io/psycho-precourse-tracker/
+URL:https://noamnis10.github.io/psycho-precourse-tracker/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:הגיע הזמן ללמוד מילים 📚
+TRIGGER:PT0S
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:words-3@psycho-precourse-tracker
+DTSTAMP:20261201T000000Z
+DTSTART;TZID=Asia/Jerusalem:20261208T170000
+DTEND;TZID=Asia/Jerusalem:20261208T171500
+RRULE:FREQ=DAILY;UNTIL=20270123T215959Z
+SUMMARY:הגיע הזמן ללמוד מילים 📚
+DESCRIPTION:הגיע הזמן ללמוד מילים 📚\nhttps://noamnis10
+ .github.io/psycho-precourse-tracker/
+URL:https://noamnis10.github.io/psycho-precourse-tracker/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:הגיע הזמן ללמוד מילים 📚
+TRIGGER:PT0S
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:words-4@psycho-precourse-tracker
+DTSTAMP:20261201T000000Z
+DTSTART;TZID=Asia/Jerusalem:20261208T210000
+DTEND;TZID=Asia/Jerusalem:20261208T211500
+RRULE:FREQ=DAILY;UNTIL=20270123T215959Z
+SUMMARY:הגיע הזמן ללמוד מילים 📚
+DESCRIPTION:הגיע הזמן ללמוד מילים 📚\nhttps://noamnis10
+ .github.io/psycho-precourse-tracker/
+URL:https://noamnis10.github.io/psycho-precourse-tracker/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:הגיע הזמן ללמוד מילים 📚
+TRIGGER:PT0S
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:math@psycho-precourse-tracker
+DTSTAMP:20261201T000000Z
+DTSTART;TZID=Asia/Jerusalem:20261208T180000
+DTEND;TZID=Asia/Jerusalem:20261208T181500
+RRULE:FREQ=WEEKLY;BYDAY=SU,MO,TU,WE,TH,FR;UNTIL=20270123T215959Z
+SUMMARY:זמן מתמטיקה – תבדקי מה היעד של היום
+DESCRIPTION:זמן מתמטיקה – תבדקי מה היעד של היו
+ ם\nhttps://noamnis10.github.io/psycho-precourse-tracker/
+URL:https://noamnis10.github.io/psycho-precourse-tracker/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:זמן מתמטיקה – תבדקי מה היעד של היו
+ ם
+TRIGGER:PT0S
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:text@psycho-precourse-tracker
+DTSTAMP:20261201T000000Z
+DTSTART;TZID=Asia/Jerusalem:20261208T200000
+DTEND;TZID=Asia/Jerusalem:20261208T201500
+RRULE:FREQ=WEEKLY;BYDAY=SU,MO,TU,WE,TH,FR;UNTIL=20270123T215959Z
+SUMMARY:טקסט בעברית
+DESCRIPTION:טקסט בעברית\nhttps://noamnis10.github.io/psycho-preco
+ urse-tracker/
+URL:https://noamnis10.github.io/psycho-precourse-tracker/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:טקסט בעברית
+TRIGGER:PT0S
+END:VALARM
+END:VEVENT
+END:VCALENDAR
