@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "typecheck": "tsc --noEmit",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "test": "vitest run",
@@ -27,5 +28,13 @@
     "vite": "^8.4.1",
     "vite-plugin-pwa": "^2.0.0",
     "vitest": "^5.1.2"
+  },
+  "description": "מעקב וקצב לטרום קורס פסיכומטרי: לוח זמנים ומעקב התקדמות (PWA בעברית)",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/noamnis10/psycho-precourse-tracker.git"
+  },
+  "engines": {
+    "node": ">=22"
   }
 }
