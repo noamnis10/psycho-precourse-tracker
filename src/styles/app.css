@@ -1,0 +1,617 @@
+:root {
+  --bg: #f6f4ef;
+  --surface: #fffefb;
+  --ink: #1f2a28;
+  --muted: #66726e;
+  --line: #e7e3d9;
+  --primary: #2f6f6a;
+  --primary-deep: #25595a;
+  --primary-soft: #e1eeea;
+  --calm: #f8f0de;
+  --calm-ink: #6a5420;
+  --err: #a2423a;
+  --radius: 18px;
+  --tabs-h: 64px;
+  font-family: 'Heebo', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  color: var(--ink);
+  background: var(--bg);
+  -webkit-text-size-adjust: 100%;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  background: var(--bg);
+}
+
+body {
+  font-size: 17px;
+  line-height: 1.5;
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior-y: none;
+}
+
+button,
+input,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+h1,
+h2,
+p {
+  margin: 0;
+}
+
+h2 {
+  font-size: 1.12rem;
+  font-weight: 700;
+}
+
+a {
+  color: var(--primary);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* ───────── מסגרת ───────── */
+.app {
+  max-width: 460px;
+  margin: 0 auto;
+  min-height: 100dvh;
+  padding-top: env(safe-area-inset-top);
+}
+
+main {
+  padding: 14px 16px calc(var(--tabs-h) + env(safe-area-inset-bottom) + 22px);
+}
+
+.screen {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.banner {
+  background: var(--primary-soft);
+  color: var(--primary-deep);
+  text-align: center;
+  font-size: 0.9rem;
+  font-weight: 500;
+  padding: 6px 12px;
+}
+
+.date-line {
+  color: var(--muted);
+  font-size: 0.95rem;
+  padding-inline: 4px;
+}
+
+/* ───────── כרטיסים ───────── */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.hint {
+  color: var(--muted);
+  font-size: 0.92rem;
+}
+
+.counter {
+  font-weight: 700;
+  color: var(--primary-deep);
+  background: var(--primary-soft);
+  border-radius: 999px;
+  padding: 2px 12px;
+  font-size: 0.95rem;
+  white-space: nowrap;
+}
+
+.counter.good {
+  background: var(--primary);
+  color: #fff;
+}
+
+/* ───────── מד מצב ───────── */
+.pace {
+  border: 0;
+  gap: 8px;
+}
+
+.pace-good {
+  background: var(--primary);
+  color: #fff;
+}
+
+.pace-soft {
+  background: var(--primary-soft);
+  color: var(--primary-deep);
+}
+
+.pace-calm {
+  background: var(--calm);
+  color: var(--calm-ink);
+}
+
+.pace-top {
+  display: flex;
+}
+
+.chip {
+  font-size: 0.88rem;
+  font-weight: 500;
+  border-radius: 999px;
+  padding: 3px 12px;
+  background: rgb(255 255 255 / 0.2);
+}
+
+.pace-soft .chip,
+.pace-calm .chip {
+  background: rgb(0 0 0 / 0.07);
+}
+
+.pace-title {
+  font-size: 1.7rem;
+  line-height: 1.25;
+  font-weight: 700;
+}
+
+.pace-body {
+  font-size: 1rem;
+  opacity: 0.95;
+}
+
+.pace-meta {
+  font-size: 0.9rem;
+  opacity: 0.85;
+}
+
+/* ───────── שורות עם תיבת סימון ───────── */
+.rows {
+  display: flex;
+  flex-direction: column;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  min-height: 62px;
+  padding: 8px 2px;
+  background: none;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  text-align: start;
+  cursor: pointer;
+}
+
+.rows .row:last-child,
+.card > .row:last-child {
+  border-bottom: 0;
+}
+
+.row:disabled,
+.round:disabled,
+.toggle:disabled {
+  cursor: default;
+}
+
+.box {
+  flex: none;
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  border: 2px solid var(--primary);
+  display: grid;
+  place-items: center;
+  color: #fff;
+  background: var(--surface);
+  transition: background-color 0.15s ease, transform 0.15s ease;
+}
+
+.row.is-checked .box {
+  background: var(--primary);
+}
+
+.row:active:not(:disabled) .box {
+  transform: scale(0.94);
+}
+
+.row-text {
+  display: flex;
+  flex-direction: column;
+}
+
+.row-label {
+  font-weight: 500;
+}
+
+.row.is-checked .row-label {
+  color: var(--muted);
+}
+
+.row-sub {
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.today-goal {
+  font-weight: 500;
+}
+
+/* ───────── סבבי מילים ───────── */
+.rounds {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+}
+
+.round {
+  height: 68px;
+  border-radius: 16px;
+  border: 2px solid var(--primary);
+  background: var(--surface);
+  color: var(--primary);
+  font-size: 1.3rem;
+  font-weight: 700;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: background-color 0.15s ease, transform 0.15s ease;
+}
+
+.round.is-checked {
+  background: var(--primary);
+  color: #fff;
+}
+
+.round:active:not(:disabled) {
+  transform: scale(0.95);
+}
+
+.round svg {
+  width: 30px;
+  height: 30px;
+}
+
+.stats-line {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+
+.stats-line strong {
+  color: var(--ink);
+}
+
+/* ───────── כפתורים ───────── */
+.btn {
+  min-height: 54px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--primary);
+  color: #fff;
+  font-weight: 700;
+  font-size: 1.05rem;
+  padding: 0 20px;
+  cursor: pointer;
+  transition: background-color 0.15s ease, transform 0.15s ease;
+}
+
+.btn:active:not(:disabled) {
+  transform: scale(0.98);
+  background: var(--primary-deep);
+}
+
+.btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.btn-ghost {
+  background: var(--primary-soft);
+  color: var(--primary-deep);
+}
+
+.btn-ghost:active:not(:disabled) {
+  background: #d3e6e1;
+}
+
+/* ───────── פרקים ───────── */
+.chapters {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.chapter {
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.chapter:last-child {
+  border-bottom: 0;
+}
+
+.chapter-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.chapter-num {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--primary-soft);
+  color: var(--primary-deep);
+  display: grid;
+  place-items: center;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.chapter-title {
+  flex: 1;
+  font-weight: 500;
+}
+
+.status {
+  font-size: 0.82rem;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.status-done {
+  color: var(--primary-deep);
+  font-weight: 700;
+}
+
+.chapter-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.toggle {
+  min-height: 46px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border-radius: 999px;
+  border: 1.5px solid var(--line);
+  background: var(--surface);
+  padding: 0 16px;
+  cursor: pointer;
+  font-size: 0.95rem;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.toggle svg {
+  width: 18px;
+  height: 18px;
+}
+
+.toggle.is-checked {
+  background: var(--primary-soft);
+  border-color: var(--primary);
+  color: var(--primary-deep);
+  font-weight: 700;
+}
+
+/* ───────── התקדמות ───────── */
+.bar {
+  height: 14px;
+  border-radius: 999px;
+  background: var(--primary-soft);
+  overflow: hidden;
+}
+
+.bar-fill {
+  height: 100%;
+  background: var(--primary);
+  border-radius: 999px;
+  transition: width 0.3s ease;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.stat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 2px;
+  background: var(--bg);
+  border-radius: 14px;
+  padding: 12px 6px;
+}
+
+.stat strong {
+  font-size: 1.6rem;
+  color: var(--primary-deep);
+  line-height: 1.1;
+}
+
+.stat span {
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+/* ───────── הודעת עידוד ───────── */
+.message {
+  background: #fff7e8;
+  border-color: #f0e2bf;
+}
+
+.message-body {
+  font-size: 1.05rem;
+  white-space: pre-wrap;
+}
+
+.message-date {
+  font-size: 0.85rem;
+  color: #8a7440;
+}
+
+.sent {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.sent li {
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 10px;
+}
+
+.sent li:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+
+/* ───────── שדות ───────── */
+.field textarea,
+.field input {
+  width: 100%;
+  border: 1.5px solid var(--line);
+  border-radius: 14px;
+  padding: 12px 14px;
+  background: #fff;
+  resize: vertical;
+}
+
+.field textarea:focus,
+.field input:focus {
+  outline: 2px solid var(--primary);
+  outline-offset: 1px;
+  border-color: transparent;
+}
+
+.note {
+  font-size: 0.95rem;
+}
+
+.note-ok {
+  color: var(--primary-deep);
+}
+
+.note-err {
+  color: var(--err);
+}
+
+.entry {
+  padding-top: 8vh;
+}
+
+.entry h1 {
+  font-size: 1.5rem;
+}
+
+/* ───────── סטטוס סנכרון וטאבים ───────── */
+.sync {
+  text-align: center;
+  font-size: 0.8rem;
+  color: var(--muted);
+  margin-top: 16px;
+}
+
+.sync-offline {
+  color: var(--calm-ink);
+}
+
+.tabs {
+  position: fixed;
+  inset-inline: 0;
+  bottom: 0;
+  z-index: 10;
+  max-width: 460px;
+  margin: 0 auto;
+  display: flex;
+  background: rgb(255 254 251 / 0.94);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border-top: 1px solid var(--line);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+.tab {
+  flex: 1;
+  height: var(--tabs-h);
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font-weight: 500;
+  font-size: 1rem;
+  cursor: pointer;
+  position: relative;
+}
+
+.tab.is-active {
+  color: var(--primary-deep);
+  font-weight: 700;
+}
+
+.tab.is-active::before {
+  content: '';
+  position: absolute;
+  top: -1px;
+  inset-inline: 28%;
+  height: 3px;
+  border-radius: 0 0 3px 3px;
+  background: var(--primary);
+}
+
+:focus-visible {
+  outline: 3px solid #7fb5ae;
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
+}

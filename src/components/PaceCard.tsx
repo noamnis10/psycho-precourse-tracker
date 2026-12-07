@@ -32,12 +32,15 @@ function headline(plan: TodayPlan, today: DateKey): Headline {
       : pace.kind === 'ahead'
         ? `${daysHe(pace.days)} לפני הקצב`
         : `${daysHe(pace.days)} מאחור`;
-  if (plan.saturday) return { tone: 'soft', title: 'שבת – רק מילים היום', body: paceTitle };
+  if (plan.saturday) {
+    const behind = pace?.kind === 'behind' || pace?.kind === 'far-behind';
+    return { tone: 'soft', title: 'שבת – רק מילים היום', body: behind ? undefined : paceTitle };
+  }
   if (pace?.kind === 'far-behind') {
     return {
       tone: 'calm',
-      title: paceTitle,
-      body: 'זה בסדר גמור. היעד היומי כבר מתחשב בזה ומתפזר על הימים שנשארו. מספיק לעשות את מה שמופיע היום.',
+      title: 'בואי נתמקד בהיום',
+      body: `הפער מול התוכנית המקורית הוא ${daysHe(pace.days)}, וזה בסדר גמור. היעד היומי כבר מתחשב בזה ומתפזר על הימים שנשארו. מספיק לעשות את מה שמופיע היום.`,
     };
   }
   if (pace?.kind === 'behind') return { tone: 'calm', title: paceTitle, body: 'היעד של היום כבר מתחשב בזה.' };
