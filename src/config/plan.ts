@@ -25,46 +25,52 @@ export const DATES = {
 export interface ChapterConfig {
   id: number;
   title: string;
-  /** מספר עמודים בפרק (חלק הלימוד). null = עוד לא מולא */
+  /**
+   * מספר עמודי המבוא/לימוד בפרק (חלק הלימוד).
+   * null = עוד לא מולא (מקבל את ממוצע שאר הפרקים) · 0 = אין לימוד בפרק (למשל פרק שהוא תרגול בלבד), ולכן אין חלק לימוד כלל.
+   */
   pages: number | null;
-  /** מספר שאלות בפרק (חלק התרגול). null = עוד לא מולא */
-  questions: number | null;
+  /**
+   * מספר עמודי התרגול בפרק (חלק התרגול).
+   * null = עוד לא מולא (מקבל את ממוצע שאר הפרקים) · 0 = אין תרגול בפרק, ולכן אין חלק תרגול כלל.
+   */
+  practicePages: number | null;
 }
 
 /** 22 פרקי המבוא, בסדר קבוע. לא לשנות סדר. */
 export const CHAPTERS: ChapterConfig[] = [
-  { id: 1, title: 'משוואות ואי־שוויונים', pages: null, questions: null },
-  { id: 2, title: 'שברים', pages: null, questions: null },
-  { id: 3, title: 'זוויות במישור ובמשולש', pages: null, questions: null },
-  { id: 4, title: 'ביטויים', pages: null, questions: null },
-  { id: 5, title: 'מבוא לשטח משולש', pages: null, questions: null },
-  { id: 6, title: 'ישרי זווית', pages: null, questions: null },
-  { id: 7, title: 'משוואות מרובות נעלמים', pages: null, questions: null },
-  { id: 8, title: 'חזקות', pages: null, questions: null },
-  { id: 9, title: 'מבוא לעצרת', pages: null, questions: null },
-  { id: 10, title: 'כסף וזהב', pages: null, questions: null },
-  { id: 11, title: 'בעיות יחס', pages: null, questions: null },
-  { id: 12, title: 'שורשים', pages: null, questions: null },
-  { id: 13, title: 'דמיון', pages: null, questions: null },
-  { id: 14, title: 'מעגלים א', pages: null, questions: null },
-  { id: 15, title: 'אחוזים', pages: null, questions: null },
-  { id: 16, title: 'מרובעים א', pages: null, questions: null },
-  { id: 17, title: 'מעגלים ב', pages: null, questions: null },
-  { id: 18, title: 'ממוצע', pages: null, questions: null },
-  { id: 19, title: 'מרובעים ב', pages: null, questions: null },
-  { id: 20, title: 'מערכת צירים', pages: null, questions: null },
-  { id: 21, title: 'פעולות ממוצאות', pages: null, questions: null },
-  { id: 22, title: 'חיובי שלילי', pages: null, questions: null },
+  { id: 1, title: 'משוואות ואי־שוויונים', pages: 17, practicePages: 18 },
+  { id: 2, title: 'שברים', pages: 30, practicePages: 17 },
+  { id: 3, title: 'זוויות במישור ובמשולש', pages: 22, practicePages: 7 }, // איחוד של שני נושאים: זווית במישור וזווית במשולש
+  { id: 4, title: 'ביטויים', pages: 15, practicePages: 18 },
+  { id: 5, title: 'מבוא לשטח משולש', pages: 9, practicePages: 0 },
+  { id: 6, title: 'ישרי זווית', pages: 7, practicePages: 2 },
+  { id: 7, title: 'משוואות מרובות נעלמים', pages: 29, practicePages: 4 },
+  { id: 8, title: 'חזקות', pages: 23, practicePages: 9 },
+  { id: 9, title: 'מבוא לעצרת', pages: 0, practicePages: 2 }, // תרגול בלבד, אין מבוא
+  { id: 10, title: 'כסף וזהב', pages: 14, practicePages: 5 },
+  { id: 11, title: 'בעיות יחס', pages: 11, practicePages: 4 },
+  { id: 12, title: 'שורשים', pages: 15, practicePages: 6 },
+  { id: 13, title: 'דמיון', pages: 25, practicePages: 4 },
+  { id: 14, title: 'מעגלים א', pages: 17, practicePages: 6 },
+  { id: 15, title: 'אחוזים', pages: 24, practicePages: 5 },
+  { id: 16, title: 'מרובעים א', pages: 26, practicePages: 0 },
+  { id: 17, title: 'מעגלים ב', pages: 11, practicePages: 4 },
+  { id: 18, title: 'ממוצע', pages: 15, practicePages: 4 },
+  { id: 19, title: 'מרובעים ב', pages: 22, practicePages: 12 },
+  { id: 20, title: 'מערכת צירים', pages: 8, practicePages: 1 },
+  { id: 21, title: 'פעולות ממוצאות', pages: 11, practicePages: 4 },
+  { id: 22, title: 'חיובי שלילי', pages: 15, practicePages: 5 },
 ];
 
 /**
- * מקדמי משקל. משקל חלק הלימוד = pages × PAGE_COEF, משקל חלק התרגול = questions × QUESTION_COEF.
- * ברירת המחדל מניחה ששאלה אחת "שווה" בערך עמוד אחד. אפשר לשנות (למשל 0.5 אם שאלה קצרה מעמוד).
+ * מקדמי משקל. משקל חלק הלימוד = pages × PAGE_COEF, משקל חלק התרגול = practicePages × PRACTICE_COEF.
+ * ברירת המחדל: עמוד תרגול שווה עמוד לימוד. אפשר לשנות (למשל 1.5 אם עמוד תרגול לוקח יותר זמן מעמוד לימוד).
  * אם הנתונים ריקים, כל החלקים שווים.
  */
 export const WEIGHTS = {
   PAGE_COEF: 1,
-  QUESTION_COEF: 1,
+  PRACTICE_COEF: 1,
 } as const;
 
 /** מילים: סבבים ביום */
