@@ -92,14 +92,13 @@ DTSTAMP:20261201T000000Z
 DTSTART;TZID=Asia/Jerusalem:20261208T180000
 DTEND;TZID=Asia/Jerusalem:20261208T181500
 RRULE:FREQ=WEEKLY;BYDAY=SU,MO,TU,WE,TH,FR;UNTIL=20270123T215959Z
-SUMMARY:זמן מתמטיקה – תבדקי מה היעד של היום
-DESCRIPTION:זמן מתמטיקה – תבדקי מה היעד של היו
- ם\nלפתוח את האפליקציה מהמסך הבית
+SUMMARY:זמן כמותי – תבדקי מה היעד של היום
+DESCRIPTION:זמן כמותי – תבדקי מה היעד של היום\n
+ לפתוח את האפליקציה מהמסך הבית
 TRANSP:TRANSPARENT
 BEGIN:VALARM
 ACTION:DISPLAY
-DESCRIPTION:זמן מתמטיקה – תבדקי מה היעד של היו
- ם
+DESCRIPTION:זמן כמותי – תבדקי מה היעד של היום
 TRIGGER:PT0S
 END:VALARM
 END:VEVENT
