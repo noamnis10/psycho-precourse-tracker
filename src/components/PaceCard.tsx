@@ -1,5 +1,5 @@
 import { DATES } from '../config/plan';
-import { diffDays, formatDateHe, type DateKey } from '../lib/dates';
+import { diffDays, formatDateHe, formatShortHe, type DateKey } from '../lib/dates';
 import { daysHe } from '../lib/labels';
 import type { TodayPlan } from '../lib/pace';
 import { buildTrack, studyDayNumber, type ActivityInput } from '../lib/track';
@@ -81,7 +81,9 @@ export function PaceCard({ plan, today, activity }: Props) {
       {h.body && <p className="hero-body">{h.body}</p>}
       {plan.mode === 'study' && !plan.allDone && !plan.saturday && (
         <p className="hero-meta">
-          {withNums(`נשארו ${daysHe(plan.remainingStudyDays)} ללימוד עד ${formatDateHe(DATES.mathEnd)}`)}
+          {plan.projectedEnd
+            ? withNums(`בקצב הזה תסיימי את הכמותי ב־${formatShortHe(plan.projectedEnd)} · המועד ${formatShortHe(DATES.mathEnd)}`)
+            : withNums(`נשארו ${daysHe(plan.remainingStudyDays)} ללימוד עד ${formatDateHe(DATES.mathEnd)}`)}
         </p>
       )}
     </section>

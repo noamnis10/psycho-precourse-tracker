@@ -62,7 +62,7 @@ export function TodayScreen({ state, today, mutate }: Props) {
         />
       )}
 
-      {plan.mode === 'review' && (
+      {(plan.mode === 'review' || (plan.mode === 'study' && plan.allDone)) && (
         <Sheet title="חזרה" aside={roundsDone(rounds) >= 1 ? 'מילים ✓' : 'לא לשכוח מילים'}>
           <ChapterList
             items={reviewOrder(PARTS, state.done).map((i) => ({ ...i, hasPractice: hasPractice(i.chapterId), hasStudy: hasStudy(i.chapterId) }))}
