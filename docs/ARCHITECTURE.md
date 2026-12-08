@@ -29,6 +29,7 @@
 │  │  ├─ streaks.ts           רצף מילים, ימים מלאים, מונה טקסטים        (+ streaks.test.ts)
 │  │  ├─ encouragement.ts     בחירת העידוד היומי לפי תאריך ומצב                (+ encouragement.test.ts)
 │  │  ├─ wordTimes.ts         שעות סבבי המילים: ברירת מחדל, בדיקה ומיון         (+ wordTimes.test.ts)
+│  │  ├─ splash.ts            מסך הטעינה: זמן מינימלי והעלמה בהדרגה                  (+ splash.test.ts)
 │  │  ├─ track.ts             מסלול 48 הימים (שבתות, חזרה, ימים עם סימון)  (+ track.test.ts)
 │  │  ├─ ics.ts               מחולל קובץ לוח השנה                       (+ ics.test.ts)
 │  │  ├─ supabase.ts          לקוח Supabase ועטיפות לשתי פונקציות ה-RPC
