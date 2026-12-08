@@ -9,11 +9,12 @@ npm test            # Vitest. חובה שיעבור לפני דחיפה
 npm run typecheck   # tsc --noEmit
 npm run build       # typecheck + vite build
 npm run ics         # מחדש public/reminders.ics אחרי שינוי שעות ב-plan.ts
+npm run schedule    # הלוז המדומה (docs/SCHEDULE.md) אחרי שינוי עמודים או מקדמים
 ```
 
 ## מפה קצרה
 
-- `src/config/plan.ts`: כל ההגדרות (תאריכים, 22 פרקים, `pages`/`questions`, מקדמי משקל, שעות תזכורות). **שם מעדכנים תוכן.**
+- `src/config/plan.ts`: כל ההגדרות (תאריכים, 22 פרקים עם `pages`/`practicePages` ← 0 = אין חלק כזה, מקדמי משקל, שעות תזכורות). **שם מעדכנים תוכן.**
 - `src/lib/pace.ts`: מנוע הקצב. פונקציות טהורות, ה"היום" מועבר כפרמטר. `pace.test.ts` מכסה את התרחישים.
 - `src/config/encouragements.ts` ו־`src/lib/encouragement.ts`: העידוד היומי (מאגרים לפי סוג יום, בחירה לפי תאריך). במאגר `study` חייבות להיות לפחות 48 הודעות.
 - `src/state/`: מבנה מצב ההתקדמות (`progress.ts`) וסנכרון (`useProgress.ts`).

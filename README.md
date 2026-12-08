@@ -48,7 +48,7 @@
 | ✅ סכמת Supabase | נבדקה על Postgres 16 כמשתמש `anon` |
 | ⏳ חיבור Supabase (אופציונלי) | גיבוי וסנכרון ההתקדמות בין מכשירים. בלעדיו האתר עובד מקומית במכשיר אחד. ראו [docs/SUPABASE.md](docs/SUPABASE.md) |
 | ⏳ הפעלת GitHub Pages | Settings → Pages → Source: GitHub Actions ([פירוט](docs/DEPLOYMENT.md)) |
-| ⏳ מילוי `pages` ו־`questions` | כל פרק בקובץ ההגדרות ריק כרגע, ולכן כל החלקים שווים במשקל |
+| ✅ עמודי לימוד ותרגול של כל 22 הפרקים | הוכנסו. הלוז המדומה: [docs/SCHEDULE.md](docs/SCHEDULE.md) |
 | ⚠️ לא נבדק על אייפון אמיתי | הורדת ה־ICS והוספה למסך הבית ([פירוט](docs/REMINDERS.md#מה-לא-נבדק)) |
 
 מגבלות ידועות: מי שמחזיק בקישור האישי יכול לערוך, ועריכה במקביל משני מכשירים בלי רשת לא ממוזגת. ראו [docs/SUPABASE.md](docs/SUPABASE.md#מגבלות-מוכרות) ו־[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md#סנכרון-srcstateuseprogressts).
@@ -64,6 +64,7 @@ npm test             # בדיקות יחידה (Vitest)
 npm run typecheck    # בדיקת טיפוסים
 npm run build        # בנייה ל-dist
 npm run ics          # יצירת public/reminders.ics מחדש
+npm run schedule     # הלוז המדומה לפי הנתונים שב-plan.ts
 ```
 
 בלי הגדרות Supabase האפליקציה עובדת במצב מקומי בלבד (הכול ב־`localStorage`). לחיבור לשרת: `cp .env.example .env.local` ומילוי שני הערכים.
@@ -72,16 +73,18 @@ npm run ics          # יצירת public/reminders.ics מחדש
 
 כל ההגדרות נמצאות בקובץ אחד: [`src/config/plan.ts`](src/config/plan.ts). אין צורך לגעת בקוד אחר.
 
-### עמודים ושאלות לכל פרק
-לכל פרק יש `pages` (חלק הלימוד) ו־`questions` (חלק התרגול). כרגע `null`, ואז כל החלקים שווים במשקל.
+### עמודי לימוד ותרגול לכל פרק
+לכל פרק יש `pages` (עמודי המבוא, חלק הלימוד) ו־`practicePages` (עמודי התרגול, חלק התרגול):
 
 ```ts
-{ id: 8, title: 'חזקות', pages: 14, questions: 36 },
+{ id: 8, title: 'חזקות', pages: 23, practicePages: 9 },
 ```
 
-- משקל לימוד = `pages × PAGE_COEF`, משקל תרגול = `questions × QUESTION_COEF`. את `WEIGHTS` אפשר לשנות (למשל `QUESTION_COEF: 0.5`).
-- אפשר למלא רק חלק מהפרקים. פרק שלא מולא מקבל את ממוצע החלקים מאותו סוג, ולא משקל אפס.
-- אחרי העדכון: `npm test`, ודחיפה ל־`main` (הפריסה אוטומטית).
+- **0 = אין חלק כזה בפרק.** `practicePages: 0` = פרק בלי תרגול (אין חלק תרגול). `pages: 0` = פרק שהוא תרגול בלבד, כמו מבוא לעצרת. כל חלק שקיים הוא תיבת סימון.
+- `null` = לא מולא (מקבל את ממוצע שאר הפרקים). אם **כל** הפרקים `null`, כל החלקים שווים.
+- משקל לימוד = `pages × PAGE_COEF`, משקל תרגול = `practicePages × PRACTICE_COEF`. את `WEIGHTS` אפשר לשנות (למשל `PRACTICE_COEF: 1.5` אם עמוד תרגול לוקח יותר זמן מעמוד לימוד).
+- **לפני פרסום שינוי:** `npm run schedule` מדפיס את הלוז המדומה (איזה חלקים יופיעו כל יום ובאיזה עומס).
+- אחרי העדכון: `npm test`, ודחיפה ל־`main` (הפריסה אוטומטית). שינוי משקלים מחשב מחדש את היעד והאחוזים, בלי למחוק סימונים ([docs/UPDATING.md](docs/UPDATING.md)).
 
 ### עידוד יומי
 `src/config/encouragements.ts`: ההודעות לפי סוג יום. עורכים חופשי, ו־`npm test` בודק שאין כפילויות ושהמאגר מספיק עד הקורס. פירוט: [docs/ENCOURAGEMENT.md](docs/ENCOURAGEMENT.md).
