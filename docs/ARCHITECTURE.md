@@ -37,6 +37,7 @@
 │  │  ├─ labels.ts            טקסטים בעברית (ימים, סטטוסים)
 │  │  └─ useToday.ts          hook ל"היום" שמתעדכן בחצות ובחזרה לאפליקציה
 │  ├─ state/
+│  │  ├─ notes.ts             הפתק האישי: מצב, ארכיון והוק (localStorage בלבד)      (+ notes.test.ts)
 │  │  ├─ progress.ts          מבנה מצב ההתקדמות ופעולות הסימון (טהור)
 │  │  └─ useProgress.ts       hook: אחסון מקומי וסנכרון
 │  ├─ screens/                Today · Progress · Encourage · Entry
@@ -101,7 +102,7 @@ flowchart LR
 - אין plan ויש שרת מוגדר → מסך כניסה. אין שרת מוגדר → עובד מקומית עם plan בשם `local`.
 - plan שלא קיים בשרת → מסך "הקישור לא מזוהה".
 
-מפתחות `localStorage`: `psy:plan`, `psy:state:<plan>` (המצב), `psy:dirty:<plan>` (יש שינויים שלא נשלחו).
+מפתחות `localStorage`: `psy:notes` (הפתק האישי, **פרטי ולא מסונכרן**), `psy:plan`, `psy:state:<plan>` (המצב), `psy:dirty:<plan>` (יש שינויים שלא נשלחו).
 
 ## סנכרון (`src/state/useProgress.ts`)
 
