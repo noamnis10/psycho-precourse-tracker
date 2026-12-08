@@ -9,7 +9,7 @@
 | נתונים משותפים | Supabase (Postgres, תוכנית חינמית), דרך `supabase-js` ופונקציות RPC |
 | גיבוי מקומי | `localStorage` |
 | PWA | `vite-plugin-pwa` (manifest + service worker, עדכון אוטומטי) |
-| גופן | Heebo דרך `@fontsource/heebo` (מקומי, עובד בלי רשת) |
+| גופנים | Assistant, Karantina, IBM Plex Mono, Gveret Levin דרך `@fontsource` (מקומיים, עובדים בלי רשת). ראו [DESIGN.md](DESIGN.md) |
 | פריסה | GitHub Pages דרך GitHub Actions |
 
 ## מבנה הריפו
@@ -26,6 +26,7 @@
 │  │  ├─ weights.ts           משקל כל חלק (44 חלקים)
 │  │  ├─ pace.ts              מנוע הקצב: יעד יומי, מד מצב, מצבי תקופה  (+ pace.test.ts)
 │  │  ├─ streaks.ts           רצף מילים, ימים מלאים, מונה טקסטים        (+ streaks.test.ts)
+│  │  ├─ track.ts             מסלול 48 הימים (שבתות, חזרה, ימים עם סימון)  (+ track.test.ts)
 │  │  ├─ ics.ts               מחולל קובץ לוח השנה                       (+ ics.test.ts)
 │  │  ├─ supabase.ts          לקוח Supabase ועטיפות ל-4 פונקציות ה-RPC
 │  │  ├─ session.ts           זיהוי plan ו-role מהכתובת, שמירה ב-localStorage
@@ -36,8 +37,8 @@
 │  │  ├─ progress.ts          מבנה מצב ההתקדמות ופעולות הסימון (טהור)
 │  │  └─ useProgress.ts       hooks: אחסון, סנכרון והודעות
 │  ├─ screens/                Today · Progress · Encourage · Entry
-│  ├─ components/             כרטיסים ורכיבי UI קטנים
-│  └─ styles/app.css          כל העיצוב (משתני צבע בראש הקובץ)
+│  ├─ components/             Sheet, DayTrack, PaceCard, WordsCard, ChapterList ועוד (ראו DESIGN.md)
+│  └─ styles/app.css          כל העיצוב (משתני צבע וגופנים בראש הקובץ)
 ├─ supabase/schema.sql        טבלאות, RLS ופונקציות גישה
 ├─ scripts/
 │  ├─ generate-ics.ts         npm run ics
@@ -127,11 +128,10 @@ flowchart LR
 
 ## עיצוב
 
-קובץ CSS אחד (`src/styles/app.css`) עם משתנים בראש הקובץ. צבע מוביל אחד (`--primary`), רקע חם ורגוע, כרטיסים עם פינות מעוגלות, אזורי לחיצה של 46–68px.
-`prefers-reduced-motion` מכובד. אין ספריית UI חיצונית.
+קובץ CSS אחד (`src/styles/app.css`) עם משתנים בראש הקובץ, ואין ספריית UI חיצונית. העיצוב הוא "גיליון תשובות": עיגולים למילוי, מסלול ימים, דיו כחול על נייר. הרעיון, הצבעים, הגופנים והרכיבים מתועדים ב־[DESIGN.md](DESIGN.md).
 
 ## בדיקות
 
-- `npm test` מריץ Vitest על `src/**/*.test.ts`: מנוע הקצב, רצפים, תאריכים ואזור זמן, ומחולל ה־ICS.
+- `npm test` מריץ Vitest על `src/**/*.test.ts`: מנוע הקצב, רצפים, תאריכים ואזור זמן, מסלול הימים ומחולל ה־ICS.
 - ה־`.github/workflows/deploy.yml` מריץ את הבדיקות לפני כל פריסה, ו־`ci.yml` מריץ typecheck, בדיקות ובנייה על כל Pull Request.
 - ל־UI אין בדיקות אוטומטיות בריפו. הוא נבדק ידנית בדפדפן (מסך אייפון, תאריכים מדומים).

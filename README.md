@@ -2,7 +2,7 @@
 
 [![פריסה](https://github.com/noamnis10/psycho-precourse-tracker/actions/workflows/deploy.yml/badge.svg)](https://github.com/noamnis10/psycho-precourse-tracker/actions/workflows/deploy.yml)
 
-אפליקציית ווב קטנה (PWA, עברית, RTL, מותאמת לאייפון) שעוזרת לעבור את חומר הטרום קורס של יואל גבע **בזמן ובלי להתפזר**.
+אפליקציית ווב קטנה (PWA, עברית, RTL, מותאמת לאייפון), מעוצבת כמו **דף התשובות של המבחן**: ארבעת סבבי המילים הם עיגולים 1–4 שממלאים, ובראש המסך מסלול של 48 הימים עד הקורס. שעוזרת לעבור את חומר הטרום קורס של יואל גבע **בזמן ובלי להתפזר**.
 היא **לא** אפליקציית לימוד. היא לוח זמנים ומעקב התקדמות, בשימוש של כ־30 שניות ביום.
 
 - **היום:** מד מצב ("את בקצב ✓"), ספירה לאחור לקורס, 4 סבבי מילים עם רצף, יעד המתמטיקה להיום, טקסט, והודעת עידוד.
@@ -34,6 +34,7 @@
 |---|---|
 | [docs/SPEC.md](docs/SPEC.md) | מפרט המוצר: מה ולמה |
 | [docs/PACE-ENGINE.md](docs/PACE-ENGINE.md) | איך מחושבים היעד היומי ומד המצב |
+| [docs/DESIGN.md](docs/DESIGN.md) | העיצוב: "גיליון תשובות", צבעים, גופנים, רכיבים |
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | מבנה הקוד, נתונים, סנכרון, PWA |
 | [docs/SUPABASE.md](docs/SUPABASE.md) | הקמת השרת ומודל האבטחה |
 | [docs/REMINDERS.md](docs/REMINDERS.md) | תזכורות באייפון |
@@ -112,7 +113,7 @@ src/config/plan.ts   כל ההגדרות: תאריכים, פרקים, משקלי
 src/lib/             לוגיקה טהורה: pace (מנוע הקצב), weights, dates, streaks, ics
 src/state/           מצב ההתקדמות וסנכרון localStorage ↔ Supabase
 src/screens/         היום · התקדמות · עידוד · כניסה
-src/components/      כרטיסים ורכיבי UI
+src/components/      רכיבי UI (Sheet, DayTrack, WordsCard, ...)
 supabase/schema.sql  טבלאות, RLS ופונקציות גישה
 scripts/             generate-ics.ts, generate-icons.mjs
 docs/                תיעוד מלא וצילומי מסך
