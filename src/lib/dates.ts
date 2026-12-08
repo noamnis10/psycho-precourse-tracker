@@ -58,6 +58,12 @@ export function formatDayHe(key: DateKey): string {
   return `יום ${HE_DAYS[weekday(key)]}, ${d}.${m}`;
 }
 
+/** "8.12" */
+export function formatShortHe(key: DateKey): string {
+  const [, m, d] = key.split('-').map(Number);
+  return `${d}.${m}`;
+}
+
 /** "8.12.2026" */
 export function formatDateHe(key: DateKey): string {
   const [y, m, d] = key.split('-').map(Number);

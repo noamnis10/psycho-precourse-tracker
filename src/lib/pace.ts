@@ -1,4 +1,4 @@
-import { DATES, FAR_BEHIND_DAYS } from '../config/plan';
+import { DAY_CAPACITY, DATES, FAR_BEHIND_DAYS } from '../config/plan';
 import { addDays, diffDays, isSaturday, studyDaysBetween, type DateKey } from './dates';
 import { totalWeight, type Part } from './weights';
 
@@ -36,7 +36,7 @@ export interface TodayPlan {
   remainingWeight: number;
   /** משקל שנשאר בתחילת היום (קבוע לאורך היום) */
   remainingAtStart: number;
-  /** יעד היום במשקל */
+  /** יעד היום במשקל: עם נתוני עמודים התקרה היומית, בלעדיהם הממוצע שנשאר ליום */
   targetWeight: number;
   /** החלקים של יעד היום */
   targetParts: Part[];
@@ -50,6 +50,8 @@ export interface TodayPlan {
   targetComplete: boolean;
   /** מד מצב. null מחוץ לימי הלימוד */
   pace: PaceStatus | null;
+  /** מתי היא תסיים את הכמותי אם תעבוד בקצב היומי (עם נתוני עמודים בלבד). null אם סיימה או אין נתונים */
+  projectedEnd: DateKey | null;
 }
 
 const EPS = 1e-9;
@@ -73,7 +75,88 @@ export function completedWeight(parts: Part[], done: DoneMap): number {
   return totalWeight(parts) - remainingWeight(parts, done);
 }
 
-/** מד מצב: הפער בימים מול תוכנית ליניארית מתחילת התוכנית ועד סיום המתמטיקה (בלי שבתות). */
+const sumWeight = (xs: Part[]): number => xs.reduce((a, p) => a + p.weight, 0);
+
+/** האם משקלי החלקים שונים זה מזה (כלומר מולאו נתוני עמודים) */
+export function hasVariedWeights(parts: Part[]): boolean {
+  return parts.some((p) => Math.abs(p.weight - parts[0].weight) > EPS);
+}
+
+/**
+ * ממלא יום לפי הסדר, ביחידות של פרק:
+ *  - פרק שהחלקים שנשארו בו נכנסים בתקרה נלקח **כולו** (לימוד ותרגול ביחד), או נדחה כולו ליום הבא אם אין לו מקום.
+ *    כך פרקים קצרים משתלבים (כמה פרקים ביום), ואף פרק קטן לא נשבר באמצע.
+ *  - פרק שגדול מהתקרה מתפצל לפי חלקים (מבוא היום, תרגול מחר), ובשארית היום אפשר להמשיך לפרק הבא.
+ *  - תמיד לפחות חלק אחד, גם אם הוא לבדו מעל התקרה.
+ */
+export function packDay(todo: Part[], capacity: number): Part[] {
+  const out: Part[] = [];
+  let cum = 0;
+  const started = new Set<number>();
+  let i = 0;
+  while (i < todo.length) {
+    const p = todo[i];
+    const chapterParts = todo.filter((q) => q.chapterId === p.chapterId);
+    const chapterWeight = sumWeight(chapterParts);
+    if (!started.has(p.chapterId) && chapterWeight <= capacity + EPS) {
+      if (out.length > 0 && cum + chapterWeight > capacity + EPS) break; // כל הפרק נדחה
+      out.push(...chapterParts);
+      cum += chapterWeight;
+      started.add(p.chapterId);
+      i += chapterParts.length;
+      continue;
+    }
+    if (out.length > 0 && cum + p.weight > capacity + EPS) break; // חלק של פרק גדול שלא נכנס
+    out.push(p);
+    cum += p.weight;
+    started.add(p.chapterId);
+    i++;
+  }
+  return out;
+}
+
+/** תקרת היום: DAY_CAPACITY, ולא פחות ממה שנדרש כדי לסיים עד המועד (הגנה על 19.1 כשהיא מתאחרת מאוד) */
+const capacityFor = (remainingWeight: number, remainingDays: number, capacity: number): number =>
+  Math.max(capacity, remainingWeight / Math.max(1, remainingDays));
+
+/** המשקל של כל יום בלוז האידיאלי: מתחילים ב־8.12 ועוברים על כל החלקים בלי לפספס יום */
+export function idealDays(parts: Part[], dates: PlanDates = DATES, capacity: number = DAY_CAPACITY): number[] {
+  const n = studyDaysBetween(dates.start, dates.mathEnd);
+  const days: number[] = [];
+  let todo = parts;
+  while (todo.length > 0 && days.length < parts.length) {
+    const list = packDay(todo, capacityFor(sumWeight(todo), n - days.length, capacity));
+    days.push(sumWeight(list));
+    todo = todo.slice(list.length);
+  }
+  return days;
+}
+
+/** המקום במסלול האידיאלי, בימים (שבר = חלק מיום), לפי משקל שהושלם */
+function idealPosition(weight: number, days: number[]): number {
+  let cum = 0;
+  for (let k = 0; k < days.length; k++) {
+    if (weight < cum + days[k] - EPS) return k + (weight - cum) / days[k];
+    cum += days[k];
+  }
+  return days.length;
+}
+
+/** מתי היא תסיים אם תמלא כל יום לימוד את התקרה, החל מהיום (שבתות מדולגות) */
+function projectEnd(from: DateKey, todo: Part[], dates: PlanDates, capacity: number): DateKey | null {
+  let rest = todo;
+  let day = from;
+  for (let guard = 0; rest.length > 0 && guard < 400; guard++) {
+    while (isSaturday(day)) day = addDays(day, 1);
+    const cap = capacityFor(sumWeight(rest), studyDaysBetween(day, dates.mathEnd), capacity);
+    rest = rest.slice(packDay(rest, cap).length);
+    if (rest.length === 0) return day;
+    day = addDays(day, 1);
+  }
+  return null;
+}
+
+/** מד מצב: הפער בימים מול התוכנית. עם נתוני עמודים: הלוז האידיאלי של "פרק ביום" (idealDays). בלעדיהם: תוכנית ליניארית מתחילת התוכנית ועד סיום המתמטיקה (בלי שבתות). */
 export function computePace(
   today: DateKey,
   parts: Part[],
@@ -81,17 +164,26 @@ export function computePace(
   dates: PlanDates = DATES,
 ): PaceStatus {
   const total = totalWeight(parts);
-  const studyDaysTotal = studyDaysBetween(dates.start, dates.mathEnd);
-  const w = total / studyDaysTotal; // משקל יומי לפי התוכנית הליניארית
-
-  const studyDaysBefore = studyDaysBetween(dates.start, addDays(today, -1));
-  const expectedBefore = Math.min(total, w * studyDaysBefore);
   const actualBefore = parts.filter((p) => doneBefore(done, p, today)).reduce((s, p) => s + p.weight, 0);
   const doneToday = parts.filter((p) => done[p.key] === today).reduce((s, p) => s + p.weight, 0);
+  const studyDaysBefore = studyDaysBetween(dates.start, addDays(today, -1));
 
-  // שיעור היום עצמו לא נחשב פיגור עד שהוא נעשה: מה שהושלם היום מקטין פער רק מעבר לשיעור היומי.
-  const quotaToday = isSaturday(today) ? 0 : w;
-  const lag = (expectedBefore - actualBefore - Math.max(0, doneToday - quotaToday)) / w;
+  let lag: number;
+  if (hasVariedWeights(parts)) {
+    // מול הלוז האידיאלי: כמה ימים של הלוז הושלמו בפועל לעומת כמה ימי לימוד עברו.
+    // שיעור היום עצמו לא נחשב פיגור עד שהוא נעשה: מה שהושלם היום מקטין פער רק מעבר ליום האידיאלי של היום.
+    const days = idealDays(parts, dates);
+    const k = Math.min(studyDaysBefore, days.length);
+    const quotaToday = isSaturday(today) ? 0 : (days[k] ?? 0);
+    lag = k - idealPosition(actualBefore + Math.max(0, doneToday - quotaToday), days);
+  } else {
+    // בלי נתוני עמודים: תוכנית ליניארית מתחילת התוכנית ועד סיום הכמותי (בלי שבתות)
+    const studyDaysTotal = studyDaysBetween(dates.start, dates.mathEnd);
+    const w = total / studyDaysTotal; // משקל יומי לפי התוכנית הליניארית
+    const expectedBefore = Math.min(total, w * studyDaysBefore);
+    const quotaToday = isSaturday(today) ? 0 : w; // שיעור היום עצמו לא נחשב פיגור עד שהוא נעשה
+    lag = (expectedBefore - actualBefore - Math.max(0, doneToday - quotaToday)) / w;
+  }
 
   const rounded = Math.round(Math.abs(lag));
   if (rounded === 0) return { kind: 'on', days: 0, lagDays: lag };
@@ -109,11 +201,6 @@ export function lagAtStartOfDay(today: DateKey, parts: Part[], done: DoneMap, da
   return computePace(today, parts, before, dates).lagDays;
 }
 
-/** האם משקלי החלקים שונים זה מזה (כלומר מולאו נתוני עמודים) */
-export function hasVariedWeights(parts: Part[]): boolean {
-  return parts.some((p) => Math.abs(p.weight - parts[0].weight) > EPS);
-}
-
 export interface TodayInput {
   today: DateKey;
   parts: Part[];
@@ -124,11 +211,12 @@ export interface TodayInput {
 }
 
 /**
- * יעד היום = remainingWeight / remainingStudyDays, כאשר remainingWeight נמדד בתחילת היום
- * (בלי מה שהושלם היום), כך שהיעד לא "בורח" בכל סימון. מחושב מחדש בכל יום,
- * ולכן יום שפוספס מתפזר אוטומטית על הימים שנשארו.
- * הרשימה היא החלקים הבאים לפי הסדר עד שהמשקל המצטבר מגיע ליעד (לפחות חלק אחד).
- * העיגול: עם משקלים שונים לגבול הקרוב ביותר, ועם משקלים שווים כלפי מעלה.
+ * הרשימה של היום. הכלל תלוי בנתונים:
+ *  - עם נתוני עמודים: "פרק ביום". ממלאים את היום לפי הסדר עד תקרה (DAY_CAPACITY, ברירת מחדל 30 עמודים),
+ *    כך שפרק גדול מתפצל (מבוא היום, תרגול מחר) ופרקים קצרים משתלבים. התקרה עולה מעצמה רק אם צריך כדי לסיים עד 19.1.
+ *  - בלי נתונים (כל החלקים שווים): יעד = remainingWeight / remainingStudyDays, והרשימה עד שמגיעים ליעד (עיגול למעלה).
+ * remainingWeight נמדד בתחילת היום (בלי מה שהושלם היום), כך שהרשימה לא "בורחת" בכל סימון.
+ * מחושב מחדש בכל יום, ולכן יום שפוספס פשוט מזיז את הלוז (ומתפזר רק אם המועד בסכנה).
  */
 export function computeToday(input: TodayInput): TodayPlan {
   const dates = input.dates ?? DATES;
@@ -158,6 +246,7 @@ export function computeToday(input: TodayInput): TodayPlan {
     canContinue: false,
     targetComplete: false,
     pace: null,
+    projectedEnd: null,
   };
 
   if (mode === 'review' || mode === 'course') return base;
@@ -165,19 +254,17 @@ export function computeToday(input: TodayInput): TodayPlan {
   const remainingStudyDays = Math.max(1, studyDaysBetween(today, dates.mathEnd));
   const unfinishedAtStart = parts.filter((p) => !doneBefore(done, p, today));
   const remainingAtStart = unfinishedAtStart.reduce((s, p) => s + p.weight, 0);
-  const targetWeight = saturday ? 0 : remainingAtStart / remainingStudyDays;
+  const dataMode = hasVariedWeights(parts);
+  const spread = remainingAtStart / remainingStudyDays;
+  const targetWeight = saturday ? 0 : dataMode ? capacityFor(remainingAtStart, remainingStudyDays, DAY_CAPACITY) : spread;
 
-  const targetParts: Part[] = [];
-  if (!saturday) {
-    // עם משקלים שונים (יש נתוני עמודים): חלק נכנס לרשימה אם יותר ממחציתו נכנסת ביעד (עיגול לגבול הקרוב).
-    // עם משקלים שווים (אין נתונים): עיגול כלפי מעלה, "עד שמגיעים ליעד". ראו docs/PACE-ENGINE.md
-    const nearest = hasVariedWeights(parts);
-    let cum = 0;
+  let targetParts: Part[] = [];
+  if (!saturday && dataMode) {
+    targetParts = packDay(unfinishedAtStart, targetWeight);
+  } else if (!saturday) {
+    let cum = 0; // בלי נתונים: עיגול כלפי מעלה, "עד שמגיעים ליעד"
     for (const p of unfinishedAtStart) {
-      if (targetParts.length > 0) {
-        const stop = nearest ? cum + p.weight / 2 > targetWeight + EPS : cum >= targetWeight - EPS;
-        if (stop) break;
-      }
+      if (targetParts.length > 0 && cum >= targetWeight - EPS) break;
       targetParts.push(p);
       cum += p.weight;
     }
@@ -202,6 +289,7 @@ export function computeToday(input: TodayInput): TodayPlan {
     canContinue,
     targetComplete,
     pace: computePace(today, parts, done, dates),
+    projectedEnd: dataMode && unfinishedAtStart.length > 0 ? projectEnd(today, unfinishedAtStart, dates, DAY_CAPACITY) : null,
   };
 }
 
