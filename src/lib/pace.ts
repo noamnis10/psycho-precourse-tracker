@@ -100,6 +100,15 @@ export function computePace(
   return { kind: 'behind', days: rounded, lagDays: lag };
 }
 
+/**
+ * הפער בימים בתחילת היום, בלי מה שסומן היום (חיובי = מאחור).
+ * שימושי למשהו שצריך להישאר קבוע לאורך היום, כמו בחירת העידוד.
+ */
+export function lagAtStartOfDay(today: DateKey, parts: Part[], done: DoneMap, dates: PlanDates = DATES): number {
+  const before: DoneMap = Object.fromEntries(Object.entries(done).filter(([, day]) => day < today));
+  return computePace(today, parts, before, dates).lagDays;
+}
+
 export interface TodayInput {
   today: DateKey;
   parts: Part[];
