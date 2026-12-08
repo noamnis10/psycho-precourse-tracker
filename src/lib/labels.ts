@@ -24,6 +24,6 @@ export function partSize(chapterId: number, kind: 'study' | 'practice'): string 
   const c = CHAPTERS.find((x) => x.id === chapterId);
   if (!c) return null;
   if (kind === 'study' && c.pages) return `${c.pages} עמ׳`;
-  if (kind === 'practice' && c.questions) return `${c.questions} שאלות`;
+  if (kind === 'practice' && c.practicePages) return `${c.practicePages} עמ׳`;
   return null;
 }

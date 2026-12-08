@@ -109,6 +109,11 @@ export function lagAtStartOfDay(today: DateKey, parts: Part[], done: DoneMap, da
   return computePace(today, parts, before, dates).lagDays;
 }
 
+/** האם משקלי החלקים שונים זה מזה (כלומר מולאו נתוני עמודים) */
+export function hasVariedWeights(parts: Part[]): boolean {
+  return parts.some((p) => Math.abs(p.weight - parts[0].weight) > EPS);
+}
+
 export interface TodayInput {
   today: DateKey;
   parts: Part[];
@@ -123,6 +128,7 @@ export interface TodayInput {
  * (בלי מה שהושלם היום), כך שהיעד לא "בורח" בכל סימון. מחושב מחדש בכל יום,
  * ולכן יום שפוספס מתפזר אוטומטית על הימים שנשארו.
  * הרשימה היא החלקים הבאים לפי הסדר עד שהמשקל המצטבר מגיע ליעד (לפחות חלק אחד).
+ * העיגול: עם משקלים שונים לגבול הקרוב ביותר, ועם משקלים שווים כלפי מעלה.
  */
 export function computeToday(input: TodayInput): TodayPlan {
   const dates = input.dates ?? DATES;
@@ -163,9 +169,15 @@ export function computeToday(input: TodayInput): TodayPlan {
 
   const targetParts: Part[] = [];
   if (!saturday) {
+    // עם משקלים שונים (יש נתוני עמודים): חלק נכנס לרשימה אם יותר ממחציתו נכנסת ביעד (עיגול לגבול הקרוב).
+    // עם משקלים שווים (אין נתונים): עיגול כלפי מעלה, "עד שמגיעים ליעד". ראו docs/PACE-ENGINE.md
+    const nearest = hasVariedWeights(parts);
     let cum = 0;
     for (const p of unfinishedAtStart) {
-      if (targetParts.length > 0 && cum >= targetWeight - EPS) break;
+      if (targetParts.length > 0) {
+        const stop = nearest ? cum + p.weight / 2 > targetWeight + EPS : cum >= targetWeight - EPS;
+        if (stop) break;
+      }
       targetParts.push(p);
       cum += p.weight;
     }
@@ -197,9 +209,16 @@ export function computeToday(input: TodayInput): TodayPlan {
 
 export type ChapterStatus = 'none' | 'study' | 'practice' | 'done';
 
-export function chapterStatus(chapterId: number, done: DoneMap): ChapterStatus {
-  const s = done[`${chapterId}:study`] !== undefined;
-  const p = done[`${chapterId}:practice`] !== undefined;
+/**
+ * מצב פרק לפי החלקים שלו. פרק עם חלק אחד בלבד (בלי תרגול, או תרגול בלבד) נחשב "הושלם" כשהחלק הזה סומן.
+ */
+export function chapterStatus(chapterParts: Part[], done: DoneMap): ChapterStatus {
+  const study = chapterParts.find((p) => p.kind === 'study');
+  const practice = chapterParts.find((p) => p.kind === 'practice');
+  const s = study ? done[study.key] !== undefined : null; // null = אין חלק לימוד בפרק
+  const p = practice ? done[practice.key] !== undefined : null;
+  if (s === null) return p ? 'done' : 'none';
+  if (p === null) return s ? 'done' : 'none';
   if (s && p) return 'done';
   if (s) return 'study';
   if (p) return 'practice';
@@ -207,8 +226,15 @@ export function chapterStatus(chapterId: number, done: DoneMap): ChapterStatus {
 }
 
 /** מצב חזרה: פרקים לא גמורים קודם (לפי הסדר), אחריהם הגמורים */
-export function reviewOrder(chapterIds: number[], done: DoneMap): { chapterId: number; status: ChapterStatus }[] {
-  const items = chapterIds.map((chapterId) => ({ chapterId, status: chapterStatus(chapterId, done) }));
+export function reviewOrder(parts: Part[], done: DoneMap): { chapterId: number; status: ChapterStatus }[] {
+  const ids = [...new Set(parts.map((p) => p.chapterId))];
+  const items = ids.map((chapterId) => ({
+    chapterId,
+    status: chapterStatus(
+      parts.filter((p) => p.chapterId === chapterId),
+      done,
+    ),
+  }));
   return [...items.filter((i) => i.status !== 'done'), ...items.filter((i) => i.status === 'done')];
 }
 

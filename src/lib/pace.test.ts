@@ -21,7 +21,7 @@ const dates: PlanDates = {
 };
 
 // משקלים שווים: 44 חלקים של 1
-const parts: Part[] = buildParts(CHAPTERS.map((c) => ({ ...c, pages: null, questions: null })));
+const parts: Part[] = buildParts(CHAPTERS.map((c) => ({ ...c, pages: null, practicePages: null })));
 const total = parts.length; // 44
 const N = studyDaysBetween(dates.start, dates.mathEnd); // 37
 const w = total / N;
@@ -176,7 +176,7 @@ describe('ימי באפר', () => {
     expect(plan.pace).toBeNull();
     expect(plan.daysToCourse).toBe(3);
 
-    const order = reviewOrder(CHAPTERS.map((c) => c.id), done);
+    const order = reviewOrder(parts, done);
     // 4 (חלקי) ראשון, 1-3 הגמורים בסוף
     expect(order[0]).toEqual({ chapterId: 4, status: 'study' });
     expect(order.slice(-3).map((o) => o.chapterId)).toEqual([1, 2, 3]);
@@ -202,33 +202,64 @@ describe('סיום מוקדם', () => {
   });
 });
 
-describe('משקלים לפי נתוני עמודים ושאלות', () => {
+describe('משקלים לפי נתוני עמודים', () => {
   it('נתונים ריקים: כל החלקים שווים', () => {
     expect(new Set(parts.map((p) => p.weight))).toEqual(new Set([1]));
   });
 
   it('נתונים מלאים: המשקל יחסי, והמקדמים משנים את החלוקה', () => {
-    const chapters = CHAPTERS.map((c, i) => ({ ...c, pages: 10 + i, questions: 20 }));
-    const a = buildParts(chapters, { PAGE_COEF: 1, QUESTION_COEF: 1 });
-    const b = buildParts(chapters, { PAGE_COEF: 1, QUESTION_COEF: 0.5 });
+    const chapters = CHAPTERS.map((c, i) => ({ ...c, pages: 10 + i, practicePages: 20 }));
+    const a = buildParts(chapters, { PAGE_COEF: 1, PRACTICE_COEF: 1 });
+    const b = buildParts(chapters, { PAGE_COEF: 1, PRACTICE_COEF: 0.5 });
     expect(a[0].weight).toBe(10);
     expect(a[1].weight).toBe(20);
     expect(b[1].weight).toBe(10);
   });
 
   it('פרק שלא מולא מקבל את ממוצע החלקים מאותו סוג, ולא אפס', () => {
-    const chapters = CHAPTERS.map((c, i) => (i < 2 ? { ...c, pages: 10, questions: 30 } : { ...c, pages: null, questions: null }));
-    const ps = buildParts(chapters, { PAGE_COEF: 1, QUESTION_COEF: 1 });
+    const chapters = CHAPTERS.map((c, i) => (i < 2 ? { ...c, pages: 10, practicePages: 30 } : { ...c, pages: null, practicePages: null }));
+    const ps = buildParts(chapters, { PAGE_COEF: 1, PRACTICE_COEF: 1 });
     expect(ps[4].weight).toBe(10); // לימוד של פרק 3
     expect(ps[5].weight).toBe(30); // תרגול של פרק 3
   });
 });
 
 describe('מצב פרק', () => {
+  const ch = (id: number) => parts.filter((p) => p.chapterId === id);
   it('לא התחיל / לימוד / תרגול / הושלם', () => {
-    expect(chapterStatus(1, {})).toBe('none');
-    expect(chapterStatus(1, { '1:study': 'x' })).toBe('study');
-    expect(chapterStatus(1, { '1:practice': 'x' })).toBe('practice');
-    expect(chapterStatus(1, { '1:study': 'x', '1:practice': 'x' })).toBe('done');
+    expect(chapterStatus(ch(1), {})).toBe('none');
+    expect(chapterStatus(ch(1), { '1:study': 'x' })).toBe('study');
+    expect(chapterStatus(ch(1), { '1:practice': 'x' })).toBe('practice');
+    expect(chapterStatus(ch(1), { '1:study': 'x', '1:practice': 'x' })).toBe('done');
+  });
+});
+
+describe('פרק בלי תרגול (practicePages: 0)', () => {
+  const chapters = CHAPTERS.map((c) => ({ ...c, pages: 10, practicePages: c.id === 5 ? 0 : 5 }));
+  const ps = buildParts(chapters, { PAGE_COEF: 1, PRACTICE_COEF: 1 });
+  const ch5 = ps.filter((p) => p.chapterId === 5);
+
+  it('אין לו חלק תרגול: 21 פרקים עם שני חלקים ואחד עם חלק אחד (43 חלקים)', () => {
+    expect(ps).toHaveLength(43);
+    expect(ch5.map((p) => p.kind)).toEqual(['study']);
+    expect(ps.some((p) => p.key === '5:practice')).toBe(false);
+  });
+
+  it('הוא נחשב "הושלם" כשהלימוד סומן', () => {
+    expect(chapterStatus(ch5, {})).toBe('none');
+    expect(chapterStatus(ch5, { '5:study': '2026-12-10' })).toBe('done');
+  });
+
+  it('לא מושפע ממשקל התרגול הממוצע של שאר הפרקים, וסדר החזרה מתחשב בו', () => {
+    const done = { '5:study': '2027-01-10' };
+    const order = reviewOrder(ps, done);
+    expect(order.at(-1)).toEqual({ chapterId: 5, status: 'done' });
+    expect(order[0].chapterId).toBe(1);
+  });
+
+  it('אפשר לסיים הכול גם בלי חלק תרגול לפרק (allDone)', () => {
+    const done = Object.fromEntries(ps.map((p) => [p.key, '2026-12-30']));
+    const plan = computeToday({ today: '2027-01-05', parts: ps, done, dates });
+    expect(plan.allDone).toBe(true);
   });
 });
