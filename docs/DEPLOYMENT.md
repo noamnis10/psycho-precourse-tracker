@@ -38,7 +38,7 @@
 `vite.config.ts` מגדיר `base: '/psycho-precourse-tracker/'`. אם משנים את שם הריפו, מעדכנים:
 - `BASE` ב־`vite.config.ts`
 - הקישורים לאייקונים ב־`index.html`
-- `SITE_URL` ב־`src/config/plan.ts`, ואז `npm run ics`
+- `SITE_URL` ב־`src/config/plan.ts` (משמש לקישור האישי שבתזכורות כשיש plan)
 
 ## עדכון תוכן (נפוץ)
 
