@@ -97,6 +97,13 @@ function vevent(e: EventSpec, siteUrl?: string): string[] {
   ];
 }
 
+/** שעות האירועים: מילים (4), מתמטיקה וטקסט */
+export interface IcsTimes {
+  words: readonly string[];
+  math: string;
+  text: string;
+}
+
 export interface IcsOptions {
   /**
    * הקישור שייפתח מהתזכורת, עם ?plan=... בלבד.
@@ -104,13 +111,13 @@ export interface IcsOptions {
    * ולכן היא הייתה רואה אפליקציה ריקה. עם plan ההתקדמות מסתנכרנת בין שניהם.
    */
   siteUrl?: string;
-  times?: { words: readonly string[]; math: string; text: string };
+  times?: IcsTimes;
 }
 
 /**
  * קובץ לוח שנה עם אירועים חוזרים מ-8.12 עד 23.1, כל אחד עם התראה בזמן האירוע:
  *  - מילים: 4 פעמים ביום, כל יום כולל שבת
- *  - מתמטיקה וטקסט: פעם ביום, ראשון עד שישי
+ *  - כמותי (מתמטיקה) וטקסט: פעם ביום, ראשון עד שישי
  */
 export function buildIcs({ siteUrl, times = REMINDER_TIMES }: IcsOptions): string {
   const until = untilUtc(DATES.bufferEnd);
@@ -123,7 +130,7 @@ export function buildIcs({ siteUrl, times = REMINDER_TIMES }: IcsOptions): strin
       minutes: WORDS_MINUTES_PER_ROUND,
       rrule: `FREQ=DAILY;UNTIL=${until}`,
     })),
-    { uid: 'math', summary: 'זמן מתמטיקה – תבדקי מה היעד של היום', time: times.math, minutes: 15, rrule: sunToFri },
+    { uid: 'math', summary: 'זמן כמותי – תבדקי מה היעד של היום', time: times.math, minutes: 15, rrule: sunToFri },
     { uid: 'text', summary: 'טקסט בעברית', time: times.text, minutes: 15, rrule: sunToFri },
   ];
 
@@ -143,8 +150,8 @@ export function buildIcs({ siteUrl, times = REMINDER_TIMES }: IcsOptions): strin
 }
 
 /** מוריד את הקובץ מהדפדפן (עובד ב-Safari: נפתח חלון "הוספה ללוח שנה") */
-export function downloadIcs(siteUrl?: string): void {
-  const blob = new Blob([buildIcs({ siteUrl })], { type: 'text/calendar;charset=utf-8' });
+export function downloadIcs(siteUrl?: string, times?: IcsTimes): void {
+  const blob = new Blob([buildIcs({ siteUrl, times })], { type: 'text/calendar;charset=utf-8' });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;

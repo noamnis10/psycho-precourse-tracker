@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { addExtra, normalizeState, togglePart, toggleReviewed, toggleRound, toggleText } from './progress';
+import { addExtra, normalizeState, setWordTimes, togglePart, toggleReviewed, toggleRound, toggleText } from './progress';
 
 describe('normalizeState: נתונים פגומים לא מפילים', () => {
   it('ערכים שאינם אובייקט מחזירים מצב ריק', () => {
@@ -45,6 +45,25 @@ describe('normalizeState: נתונים פגומים לא מפילים', () => {
       updatedAt: '2026-12-10T08:00:00.000Z',
     };
     expect(normalizeState(good)).toEqual(good);
+  });
+});
+
+describe('שעות סבבי המילים בהתקדמות', () => {
+  const empty = normalizeState(null);
+  it('בלי שעות שמורות: wordTimes חסר (ברירת מחדל)', () => {
+    expect(empty.wordTimes).toBeUndefined();
+  });
+  it('setWordTimes שומר שעות ממוינות, ו-null מחזיר לברירת המחדל', () => {
+    const a = setWordTimes(empty, ['21:00', '09:30', '13:00', '17:15']);
+    expect(a.wordTimes).toEqual(['09:30', '13:00', '17:15', '21:00']);
+    expect(setWordTimes(a, null).wordTimes).toBeUndefined();
+    expect(a.updatedAt > empty.updatedAt).toBe(true);
+  });
+  it('שעות שנשמרו שורדות נירמול, ושעות פגומות נזרקות', () => {
+    const saved = setWordTimes(empty, ['09:30', '13:00', '17:15', '21:00']);
+    expect(normalizeState(JSON.parse(JSON.stringify(saved))).wordTimes).toEqual(['09:30', '13:00', '17:15', '21:00']);
+    expect(normalizeState({ wordTimes: ['09:30', '13:00', '17:15'] }).wordTimes).toBeUndefined();
+    expect(normalizeState({ wordTimes: ['09:30', '13:00', '17:15', '25:00'] }).wordTimes).toBeUndefined();
   });
 });
 

@@ -11,13 +11,13 @@ describe('reminders.ics', () => {
     expect(ics).toContain('TZID:Asia/Jerusalem');
   });
 
-  it('6 אירועים חוזרים: 4 מילים, מתמטיקה, טקסט, ולכל אחד התראה בזמן האירוע', () => {
+  it('6 אירועים חוזרים: 4 מילים, כמותי, טקסט, ולכל אחד התראה בזמן האירוע', () => {
     expect((ics.match(/BEGIN:VEVENT/g) ?? []).length).toBe(6);
     expect((ics.match(/BEGIN:VALARM/g) ?? []).length).toBe(6);
     expect((ics.match(/TRIGGER:PT0S/g) ?? []).length).toBe(6);
   });
 
-  it('מילים כל יום כולל שבת, מתמטיקה וטקסט ראשון עד שישי, עד 23.1', () => {
+  it('מילים כל יום כולל שבת, כמותי וטקסט ראשון עד שישי, עד 23.1', () => {
     const text = unfold(ics);
     expect((text.match(/RRULE:FREQ=DAILY;UNTIL=20270123T215959Z/g) ?? []).length).toBe(4);
     expect((text.match(/BYDAY=SU,MO,TU,WE,TH,FR;UNTIL=20270123T215959Z/g) ?? []).length).toBe(2);
@@ -31,7 +31,7 @@ describe('reminders.ics', () => {
     const text = unfold(ics);
     expect(text).toContain('URL:https://example.com/app/');
     expect(text).toContain('DESCRIPTION:הגיע הזמן ללמוד מילים 📚\\nhttps://example.com/app/');
-    expect(text).toContain('SUMMARY:זמן מתמטיקה – תבדקי מה היעד של היום');
+    expect(text).toContain('SUMMARY:זמן כמותי – תבדקי מה היעד של היום');
     expect(text).toContain('SUMMARY:טקסט בעברית');
   });
 
@@ -51,6 +51,18 @@ describe('ICS בלי קישור (מצב מקומי)', () => {
   it('שאר המבנה זהה: 6 אירועים עם התראה', () => {
     expect((plain.match(/BEGIN:VEVENT/g) ?? []).length).toBe(6);
     expect((plain.match(/TRIGGER:PT0S/g) ?? []).length).toBe(6);
+  });
+});
+
+describe('ICS לפי שעות שהיא בחרה', () => {
+  const custom = buildIcs({ times: { words: ['09:30', '12:00', '16:45', '22:15'], math: '18:00', text: '20:00' } }).replace(/\r\n /g, '');
+  it('אירועי המילים מופיעים בשעות שנבחרו, ולא בשעות ברירת המחדל', () => {
+    for (const t of ['093000', '120000', '164500', '221500']) expect(custom).toContain(`DTSTART;TZID=Asia/Jerusalem:20261208T${t}`);
+    for (const t of ['080000', '130000', '170000', '210000']) expect(custom).not.toContain(`DTSTART;TZID=Asia/Jerusalem:20261208T${t}`);
+  });
+  it('כמותי וטקסט נשארים בשעותיהם', () => {
+    expect(custom).toContain('DTSTART;TZID=Asia/Jerusalem:20261208T180000');
+    expect(custom).toContain('DTSTART;TZID=Asia/Jerusalem:20261208T200000');
   });
 });
 

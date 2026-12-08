@@ -1,5 +1,6 @@
 import { WORDS_ROUNDS_PER_DAY } from '../config/plan';
 import type { DateKey } from '../lib/dates';
+import { normalizeWordTimes } from '../lib/wordTimes';
 import type { DoneMap } from '../lib/pace';
 import { emptyRounds, type TextsMap, type WordsMap } from '../lib/streaks';
 
@@ -14,6 +15,8 @@ export interface ProgressState {
   extra: Record<DateKey, number>;
   /** ימי חזרה: מספר פרק → תאריך שבו סומן "חזרתי" */
   reviewed: Record<string, DateKey>;
+  /** שעות סבבי המילים שהיא בחרה (4, ממוינות). חסר = ברירת המחדל מקובץ ההגדרות */
+  wordTimes?: string[];
   updatedAt: string;
 }
 
@@ -58,6 +61,7 @@ export function normalizeState(raw: unknown): ProgressState {
     texts: pick(raw.texts, isDate, (v) => (v === true ? true : undefined)),
     extra: pick(raw.extra, isDate, (v) => (typeof v === 'number' && Number.isInteger(v) && v >= 0 && v < 1000 ? v : undefined)),
     reviewed: pick(raw.reviewed, (k) => /^\d{1,2}$/.test(k), (v) => (isDate(v) ? v : undefined)),
+    wordTimes: normalizeWordTimes(raw.wordTimes),
     updatedAt: typeof raw.updatedAt === 'string' && !Number.isNaN(Date.parse(raw.updatedAt)) ? raw.updatedAt : base.updatedAt,
   };
 }
@@ -94,4 +98,10 @@ export function toggleReviewed(s: ProgressState, chapterId: number, day: DateKey
   if (reviewed[k] !== undefined) delete reviewed[k];
   else reviewed[k] = day;
   return touch({ ...s, reviewed });
+}
+
+/** שינוי שעות סבבי המילים. null = חזרה לברירת המחדל. מצפה לשעות שכבר עברו validateWordTimes. */
+export function setWordTimes(s: ProgressState, times: string[] | null): ProgressState {
+  const next = { ...s, wordTimes: times ? normalizeWordTimes(times) : undefined };
+  return touch(next);
 }
