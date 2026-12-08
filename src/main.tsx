@@ -10,6 +10,7 @@ import '@fontsource/gveret-levin/400.css';
 import './styles/app.css';
 import App from './App';
 import { ErrorBoundary } from './components/ErrorBoundary';
+import { hideSplash } from './lib/splash';
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
@@ -18,3 +19,6 @@ createRoot(document.getElementById('root')!).render(
     </ErrorBoundary>
   </StrictMode>,
 );
+
+// האפליקציה הוצגה: מסך הטעינה נעלם (אחרי הזמן המינימלי)
+requestAnimationFrame(() => requestAnimationFrame(hideSplash));

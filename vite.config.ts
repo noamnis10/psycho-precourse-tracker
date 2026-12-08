@@ -11,7 +11,7 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: 'autoUpdate',
-      includeAssets: ['icon.svg', 'apple-touch-icon.png', 'reminders.ics'],
+      includeAssets: ['icon.svg', 'apple-touch-icon.png', 'reminders.ics', 'splash.webp'],
       manifest: {
         name: 'מעקב טרום קורס פסיכומטרי',
         short_name: 'פסיכומטרי',
@@ -29,7 +29,7 @@ export default defineConfig({
           { src: 'icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
         ],
       },
-      workbox: { globPatterns: ['**/*.{js,css,html,svg,png,woff2,ics}'] },
+      workbox: { globPatterns: ['**/*.{js,css,html,svg,png,webp,woff2,ics}'] },
     }),
   ],
   test: { environment: 'node', include: ['src/**/*.test.ts'] },
