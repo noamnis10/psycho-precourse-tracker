@@ -16,7 +16,7 @@ export class ErrorBoundary extends Component<{ children: ReactNode }, State> {
   private reset = () => {
     if (!window.confirm('למחוק את כל ההתקדמות השמורה במכשיר הזה? אי אפשר לשחזר.')) return;
     Object.keys(localStorage)
-      .filter((k) => k.startsWith('psy:'))
+      .filter((k) => k.startsWith('psy:') && k !== 'psy:notes') // הפתק האישי לא נמחק באיפוס
       .forEach((k) => localStorage.removeItem(k));
     window.location.reload();
   };
@@ -34,7 +34,7 @@ export class ErrorBoundary extends Component<{ children: ReactNode }, State> {
             <button type="button" className="btn" onClick={() => window.location.reload()}>
               טעינה מחדש
             </button>
-            <p className="hint">אם זה חוזר שוב ושוב, אפשר לאפס את הנתונים במכשיר. זה מוחק את ההתקדמות השמורה בו.</p>
+            <p className="hint">אם זה חוזר שוב ושוב, אפשר לאפס את הנתונים במכשיר. זה מוחק את ההתקדמות השמורה בו. הפתק האישי שלך לא נמחק.</p>
             <button type="button" className="btn btn-ghost" onClick={this.reset}>
               איפוס הנתונים במכשיר
             </button>

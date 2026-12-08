@@ -993,3 +993,113 @@ mark {
   color: var(--rule-strong);
   font-weight: 700;
 }
+
+/* ───────── הפתק שלי ───────── */
+.private {
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+.mynote-text {
+  white-space: pre-wrap;
+  font-size: 1.05rem;
+  line-height: 1.5;
+  background: var(--ink-wash);
+  border-inline-start: 4px solid var(--ink);
+  border-radius: 4px 8px 8px 4px;
+  padding: 12px 14px;
+}
+
+.mynote-empty {
+  width: 100%;
+  min-height: 56px;
+  padding: 10px 14px;
+  background: none;
+  border: 1.5px dashed var(--rule-strong);
+  border-radius: 8px;
+  color: var(--muted);
+  font-size: 1rem;
+  text-align: start;
+  cursor: pointer;
+}
+
+.mynote-edit {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.mynote-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.mynote-options {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding-top: 12px;
+  border-top: 1.5px dashed var(--rule-strong);
+}
+
+.modes {
+  display: flex;
+  flex-direction: column;
+  border: 0;
+  margin: 0;
+  padding: 0;
+}
+
+.mode {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 60px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--rule);
+  cursor: pointer;
+}
+
+.mode:last-child {
+  border-bottom: 0;
+}
+
+.mode input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.mode.is-checked .bubble {
+  border-color: var(--graphite);
+}
+
+.mode.is-checked .bubble::after {
+  transform: scale(1);
+}
+
+.mode input:focus-visible + .bubble {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+}
+
+.archive-title {
+  font-size: 0.95rem;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+
+.archive ul {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.archive li {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}

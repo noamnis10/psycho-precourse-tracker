@@ -2,6 +2,7 @@ import { ChapterList } from '../components/ChapterList';
 import { MathCard } from '../components/MathCard';
 import { withNums } from '../components/Num';
 import { MessageCard } from '../components/MessageCard';
+import { MyNote } from '../components/MyNote';
 import { PaceCard } from '../components/PaceCard';
 import { TextCard } from '../components/TextCard';
 import { Sheet } from '../components/Sheet';
@@ -40,6 +41,7 @@ export function TodayScreen({ state, today, mutate }: Props) {
       <p className="date-line">{withNums(formatDayHe(today))}</p>
       <PaceCard plan={plan} today={today} activity={state} />
       <MessageCard text={daily.text} />
+      <MyNote today={today} />
 
       {showDaily && (
         <WordsCard
