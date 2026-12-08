@@ -27,19 +27,38 @@ export const emptyState = (): ProgressState => ({
   updatedAt: new Date(0).toISOString(),
 });
 
-/** מנרמל מסמך שהגיע מהשרת או מהאחסון המקומי */
+const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+const isDate = (v: unknown): v is string => typeof v === 'string' && DATE_RE.test(v);
+const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
+
+/** משאיר רק ערכים תקינים מתוך אובייקט (ערך פגום נזרק, ולא מפיל את האפליקציה) */
+function pick<T>(raw: unknown, keyOk: (k: string) => boolean, map: (v: unknown) => T | undefined): Record<string, T> {
+  const out: Record<string, T> = {};
+  if (!isRecord(raw)) return out;
+  for (const [k, v] of Object.entries(raw)) {
+    const mapped = keyOk(k) ? map(v) : undefined;
+    if (mapped !== undefined) out[k] = mapped;
+  }
+  return out;
+}
+
+/**
+ * מנרמל מסמך שהגיע מהשרת או מהאחסון המקומי. כל שדה נבדק, כך שנתונים ישנים, חסרים או פגומים
+ * לא מפילים את האפליקציה (חלק מהערכים נזרקים, והשאר נשמרים).
+ */
 export function normalizeState(raw: unknown): ProgressState {
   const base = emptyState();
-  if (!raw || typeof raw !== 'object') return base;
-  const r = raw as Partial<ProgressState>;
+  if (!isRecord(raw)) return base;
   return {
     v: 1,
-    done: r.done && typeof r.done === 'object' ? r.done : {},
-    words: r.words && typeof r.words === 'object' ? r.words : {},
-    texts: r.texts && typeof r.texts === 'object' ? r.texts : {},
-    extra: r.extra && typeof r.extra === 'object' ? r.extra : {},
-    reviewed: r.reviewed && typeof r.reviewed === 'object' ? r.reviewed : {},
-    updatedAt: typeof r.updatedAt === 'string' ? r.updatedAt : base.updatedAt,
+    done: pick(raw.done, (k) => k.length < 20, (v) => (isDate(v) ? v : undefined)),
+    words: pick(raw.words, isDate, (v) =>
+      Array.isArray(v) ? Array.from({ length: WORDS_ROUNDS_PER_DAY }, (_, i) => v[i] === true) : undefined,
+    ),
+    texts: pick(raw.texts, isDate, (v) => (v === true ? true : undefined)),
+    extra: pick(raw.extra, isDate, (v) => (typeof v === 'number' && Number.isInteger(v) && v >= 0 && v < 1000 ? v : undefined)),
+    reviewed: pick(raw.reviewed, (k) => /^\d{1,2}$/.test(k), (v) => (isDate(v) ? v : undefined)),
+    updatedAt: typeof raw.updatedAt === 'string' && !Number.isNaN(Date.parse(raw.updatedAt)) ? raw.updatedAt : base.updatedAt,
   };
 }
 
