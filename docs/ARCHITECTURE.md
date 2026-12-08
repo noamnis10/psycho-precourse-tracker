@@ -30,14 +30,14 @@
 │  │  ├─ encouragement.ts     בחירת העידוד היומי לפי תאריך ומצב                (+ encouragement.test.ts)
 │  │  ├─ track.ts             מסלול 48 הימים (שבתות, חזרה, ימים עם סימון)  (+ track.test.ts)
 │  │  ├─ ics.ts               מחולל קובץ לוח השנה                       (+ ics.test.ts)
-│  │  ├─ supabase.ts          לקוח Supabase ועטיפות ל-4 פונקציות ה-RPC
-│  │  ├─ session.ts           זיהוי plan ו-role מהכתובת, שמירה ב-localStorage
+│  │  ├─ supabase.ts          לקוח Supabase ועטיפות לשתי פונקציות ה-RPC
+│  │  ├─ session.ts           זיהוי ה-plan מהכתובת, שמירה ב-localStorage
 │  │  ├─ model.ts             44 החלקים, נבנים פעם אחת מהקונפיג
 │  │  ├─ labels.ts            טקסטים בעברית (ימים, סטטוסים)
 │  │  └─ useToday.ts          hook ל"היום" שמתעדכן בחצות ובחזרה לאפליקציה
 │  ├─ state/
 │  │  ├─ progress.ts          מבנה מצב ההתקדמות ופעולות הסימון (טהור)
-│  │  └─ useProgress.ts       hooks: אחסון, סנכרון והודעות
+│  │  └─ useProgress.ts       hook: אחסון מקומי וסנכרון
 │  ├─ screens/                Today · Progress · Encourage · Entry
 │  ├─ components/             Sheet, DayTrack, PaceCard, WordsCard, ChapterList ועוד (ראו DESIGN.md)
 │  └─ styles/app.css          כל העיצוב (משתני צבע וגופנים בראש הקובץ)
@@ -60,7 +60,7 @@ flowchart LR
   HP -- שמירה מיידית --> LS[(localStorage)]
   HP -- debounce 500ms / כל 30s / בחזרה לטאב / online --> SYNC{סנכרון}
   SYNC -- save_state / get_state --> RPC[Supabase RPC]
-  RPC --> DB[(plans, messages)]
+  RPC --> DB[(plans)]
   UI -- מחשב מתוך state --> ENGINE[lib/pace.ts]
 ```
 
@@ -88,18 +88,18 @@ flowchart LR
 
 ### Supabase
 
-שתי טבלאות: `plans(plan_id, state jsonb, updated_at)` ו־`messages(id, plan_id, body, created_at)`.
-אין גישה ישירה אליהן. פירוט, ארבע פונקציות ה־RPC ומודל האבטחה ב־[SUPABASE.md](SUPABASE.md).
+טבלה אחת: `plans(plan_id, state jsonb, updated_at)`, לגיבוי וסנכרון ההתקדמות.
+אין גישה ישירה אליה. פירוט, שתי פונקציות ה־RPC ומודל האבטחה ב־[SUPABASE.md](SUPABASE.md).
 
 ## זהות וסשן
 
-- `?plan=<uuid>` מזהה את התוכנית, ו־`&role=partner` מעביר לתצוגת קריאה בלבד.
-- `src/lib/session.ts` שומר את שניהם ב־`localStorage` (`psy:plan`, `psy:role`), כך שפתיחה ללא פרמטרים ממשיכה מאותו מקום.
+- `?plan=<uuid>` מזהה את התוכנית (אופציונלי, נדרש רק עם Supabase).
+- `src/lib/session.ts` שומר אותו ב־`localStorage` (`psy:plan`), כך שפתיחה ללא פרמטרים ממשיכה מאותו מקום.
 - **באייפון, Safari והאפליקציה שמוספה למסך הבית לא חולקים `localStorage`.** לכן, אם האפליקציה נפתחת בלי plan, מוצג מסך כניסה שבו מדביקים את הקישור פעם אחת.
 - אין plan ויש שרת מוגדר → מסך כניסה. אין שרת מוגדר → עובד מקומית עם plan בשם `local`.
 - plan שלא קיים בשרת → מסך "הקישור לא מזוהה".
 
-מפתחות `localStorage`: `psy:plan`, `psy:role`, `psy:state:<plan>` (המצב), `psy:dirty:<plan>` (יש שינויים שלא נשלחו).
+מפתחות `localStorage`: `psy:plan`, `psy:state:<plan>` (המצב), `psy:dirty:<plan>` (יש שינויים שלא נשלחו).
 
 ## סנכרון (`src/state/useProgress.ts`)
 
@@ -110,11 +110,11 @@ flowchart LR
 3. אם אין שינויים מקומיים: מושכים מהשרת (`get_state`), ואם ה־`updatedAt` שלו חדש יותר מהמקומי, מאמצים אותו.
 4. הסנכרון רץ בטעינה, כל 30 שניות, בחזרה לטאב ובאירוע `online`.
 5. בלי רשת: הכול ממשיך לעבוד מקומית, והסטטוס בתחתית המסך אומר "אין רשת".
-6. בן הזוג (`readOnly`) רק מושך, אף פעם לא כותב.
 
 **מגבלה ידועה:** עריכה במקביל משני מכשירים בלי רשת תיפתר לטובת הכתיבה האחרונה. זה מקרה נדיר עם משתמשת אחת.
 
-הודעות עידוד נמשכות באותו קצב (`useMessages`), מתוך הפונקציה `list_messages`.
+**מעבר ממצב מקומי:** אם היא התחילה להשתמש בלי קישור אישי (plan בשם `local`) ואחר כך נפתח קישור עם plan, ההתקדמות המקומית עוברת אוטומטית אל ה־plan ומסומנת לשליחה לשרת (`loadInitial` ב־`useProgress.ts`). כך אפשר להתחיל בלי Supabase ולחבר אותו אחר כך בלי לאבד ימים.
+
 
 ## זמן ואזור זמן
 

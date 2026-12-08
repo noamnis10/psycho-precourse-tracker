@@ -2,13 +2,13 @@
 
 [![פריסה](https://github.com/noamnis10/psycho-precourse-tracker/actions/workflows/deploy.yml/badge.svg)](https://github.com/noamnis10/psycho-precourse-tracker/actions/workflows/deploy.yml)
 
-אפליקציית ווב קטנה (PWA, עברית, RTL, מותאמת לאייפון), מעוצבת כמו **דף התשובות של המבחן**: ארבעת סבבי המילים הם עיגולים 1–4 שממלאים, ובראש המסך מסלול של 48 הימים עד הקורס. שעוזרת לעבור את חומר הטרום קורס של יואל גבע **בזמן ובלי להתפזר**.
+אפליקציית ווב קטנה (PWA, עברית, RTL, מותאמת לאייפון) שעוזרת לעבור את חומר הטרום קורס של יואל גבע **בזמן ובלי להתפזר**.
 היא **לא** אפליקציית לימוד. היא לוח זמנים ומעקב התקדמות, בשימוש של כ־30 שניות ביום.
+היא מעוצבת כמו **דף התשובות של המבחן**: ארבעת סבבי המילים הם עיגולים 1–4 שממלאים, ובראש המסך מסלול של 48 הימים עד הקורס.
 
 - **היום:** מד מצב ("את בקצב ✓"), ספירה לאחור לקורס, 4 סבבי מילים עם רצף, יעד המתמטיקה להיום, טקסט, והודעת עידוד.
 - **התקדמות:** פס התקדמות לפי משקל, 22 הפרקים (אפשר לבטל סימון), רצף וסטטיסטיקה.
 - **עידוד יומי:** כל יום מופיעה לה הודעה חדשה, בסגנון הדיבור שלך. בשבת ובימי פיגור היא מותאמת (מנוחה, הרגעה).
-- **בן הזוג:** תצוגת קריאה בלבד, ואפשרות לשלוח הודעה אישית שמחליפה את העידוד היומי להיום.
 - **קצב חכם:** היעד היומי מחושב מחדש כל בוקר ממה שנשאר, ולכן יום שפוספס מתפזר על הימים הבאים ולא נצבר חוב.
 - **תזכורות באייפון** דרך לוח שנה, בלי Web Push.
 
@@ -18,14 +18,10 @@
 
 <table>
   <tr>
-    <td align="center"><img src="docs/screenshots/today.png" width="230" alt="מסך היום"><br><sub>היום</sub></td>
-    <td align="center"><img src="docs/screenshots/progress.png" width="230" alt="מסך התקדמות"><br><sub>התקדמות</sub></td>
-    <td align="center"><img src="docs/screenshots/saturday.png" width="230" alt="מסך שבת"><br><sub>שבת</sub></td>
-  </tr>
-  <tr>
-    <td align="center"><img src="docs/screenshots/review.png" width="230" alt="ימי חזרה"><br><sub>ימי חזרה (20–23.1)</sub></td>
-    <td align="center"><img src="docs/screenshots/partner-today.png" width="230" alt="תצוגת בן הזוג"><br><sub>בן הזוג: קריאה בלבד</sub></td>
-    <td align="center"><img src="docs/screenshots/partner-cheer.png" width="230" alt="שליחת עידוד"><br><sub>בן הזוג: שליחת עידוד</sub></td>
+    <td align="center"><img src="docs/screenshots/today.png" width="175" alt="מסך היום"><br><sub>היום</sub></td>
+    <td align="center"><img src="docs/screenshots/progress.png" width="175" alt="מסך התקדמות"><br><sub>התקדמות</sub></td>
+    <td align="center"><img src="docs/screenshots/saturday.png" width="175" alt="מסך שבת"><br><sub>שבת</sub></td>
+    <td align="center"><img src="docs/screenshots/review.png" width="175" alt="ימי חזרה"><br><sub>ימי חזרה (20–23.1)</sub></td>
   </tr>
 </table>
 
@@ -49,12 +45,12 @@
 |---|---|
 | ✅ מנוע הקצב, מסכים, סנכרון, ICS, PWA | הושלם ונבדק (בדיקות יחידה ובדיקות דפדפן) |
 | ✅ סכמת Supabase | נבדקה על Postgres 16 כמשתמש `anon` |
-| ⏳ חיבור Supabase | ממתין ל־URL ול־anon key. עד אז האתר עובד מקומית בלבד |
+| ⏳ חיבור Supabase (אופציונלי) | גיבוי וסנכרון ההתקדמות בין מכשירים. בלעדיו האתר עובד מקומית במכשיר אחד. ראו [docs/SUPABASE.md](docs/SUPABASE.md) |
 | ⏳ הפעלת GitHub Pages | Settings → Pages → Source: GitHub Actions ([פירוט](docs/DEPLOYMENT.md)) |
 | ⏳ מילוי `pages` ו־`questions` | כל פרק בקובץ ההגדרות ריק כרגע, ולכן כל החלקים שווים במשקל |
 | ⚠️ לא נבדק על אייפון אמיתי | הורדת ה־ICS והוספה למסך הבית ([פירוט](docs/REMINDERS.md#מה-לא-נבדק)) |
 
-מגבלות ידועות: `role=partner` הוא תצוגה ולא הרשאה (מי שמחזיק בקישור יכול לכתוב), ועריכה במקביל משני מכשירים בלי רשת לא ממוזגת. ראו [docs/SUPABASE.md](docs/SUPABASE.md#מגבלות-מוכרות) ו־[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md#סנכרון-srcstateuseprogressts).
+מגבלות ידועות: מי שמחזיק בקישור האישי יכול לערוך, ועריכה במקביל משני מכשירים בלי רשת לא ממוזגת. ראו [docs/SUPABASE.md](docs/SUPABASE.md#מגבלות-מוכרות) ו־[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md#סנכרון-srcstateuseprogressts).
 
 ## הרצה מקומית
 
@@ -106,8 +102,8 @@ npm run ics          # יצירת public/reminders.ics מחדש
 
 ## הקישורים
 
-- **שלה:** `https://noamnis10.github.io/psycho-precourse-tracker/?plan=<uuid>`
-- **בן הזוג:** אותו קישור עם `&role=partner` בסוף.
+- **בלי Supabase:** `https://noamnis10.github.io/psycho-precourse-tracker/`. ההתקדמות נשמרת במכשיר שבו נפתח.
+- **עם Supabase (גיבוי וסנכרון):** `https://noamnis10.github.io/psycho-precourse-tracker/?plan=<uuid>`. ההתקדמות שכבר נשמרה במכשיר עוברת אוטומטית אל הקישור האישי.
 
 ה־`<uuid>` הוא הסוד של הקישור ולכן **לא נשמר בריפו**. הוא נוצר בהקמת Supabase ([docs/SUPABASE.md](docs/SUPABASE.md)).
 
