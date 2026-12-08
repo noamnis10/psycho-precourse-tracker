@@ -5,13 +5,12 @@ interface Props {
   done: boolean;
   total: number;
   onToggle?: () => void;
-  readOnly?: boolean;
 }
 
-export function TextCard({ done, total, onToggle, readOnly }: Props) {
+export function TextCard({ done, total, onToggle }: Props) {
   return (
     <Sheet title="טקסט בעברית" aside={<><span className="num">{total}</span> עד עכשיו</>}>
-      <CheckRow checked={done} onChange={onToggle} disabled={readOnly} label="קראתי טקסט היום" sub="אפשר לדלג, זה לא נחשב פיגור" />
+      <CheckRow checked={done} onChange={onToggle} label="קראתי טקסט היום" sub="אפשר לדלג, זה לא נחשב פיגור" />
     </Sheet>
   );
 }

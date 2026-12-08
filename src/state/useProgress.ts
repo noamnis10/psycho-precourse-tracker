@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { fetchMessages, fetchState, hasBackend, pushState, type Message } from '../lib/supabase';
+import { LOCAL_PLAN } from '../lib/session';
+import { fetchState, hasBackend, pushState } from '../lib/supabase';
 import { emptyState, normalizeState, type ProgressState } from './progress';
 
 /** local = אין שרת מוגדר · synced = מסונכרן · syncing = בדרך · offline = שמור במכשיר, ממתין לרשת · invalid = ה-plan לא קיים */
@@ -18,16 +19,31 @@ function loadLocal(key: string): ProgressState {
 }
 
 /**
- * מצב ההתקדמות: localStorage הוא המקור המיידי (עובד בלי רשת),
- * ו-Supabase הוא העותק המשותף. כותבת אחת בלבד, לכן "הכותב האחרון מנצח":
- * שינויים מקומיים שלא נשלחו (dirty) נדחפים לשרת כשיש רשת, אחרת מתקבל המצב העדכני מהשרת.
- * במצב קריאה בלבד (בן הזוג) רק מושכים מהשרת.
+ * טעינה ראשונית. אם התחילה להשתמש בלי קישור אישי (מצב מקומי) ואחר כך נפתח קישור עם plan,
+ * ההתקדמות המקומית עוברת אל ה-plan ומסומנת לשליחה לשרת, כך שאף יום לא הולך לאיבוד.
  */
-export function useProgress(planId: string, readOnly: boolean) {
+function loadInitial(planId: string): ProgressState {
+  const key = `psy:state:${planId}`;
+  if (localStorage.getItem(key) !== null) return loadLocal(key);
+  if (planId !== LOCAL_PLAN && localStorage.getItem(`psy:state:${LOCAL_PLAN}`) !== null) {
+    const migrated = loadLocal(`psy:state:${LOCAL_PLAN}`);
+    localStorage.setItem(key, JSON.stringify(migrated));
+    localStorage.setItem(`psy:dirty:${planId}`, '1');
+    return migrated;
+  }
+  return emptyState();
+}
+
+/**
+ * מצב ההתקדמות: localStorage הוא המקור המיידי (עובד בלי רשת),
+ * ו-Supabase הוא עותק גיבוי ומשותף בין מכשירים. כותבת אחת בלבד, לכן "הכותב האחרון מנצח":
+ * שינויים מקומיים שלא נשלחו (dirty) נדחפים לשרת כשיש רשת, אחרת מתקבל המצב העדכני מהשרת.
+ */
+export function useProgress(planId: string) {
   const stateKey = `psy:state:${planId}`;
   const dirtyKey = `psy:dirty:${planId}`;
 
-  const [state, setState] = useState<ProgressState>(() => loadLocal(stateKey));
+  const [state, setState] = useState<ProgressState>(() => loadInitial(planId));
   const [status, setStatus] = useState<SyncStatus>(hasBackend ? 'syncing' : 'local');
   const stateRef = useRef(state);
   const inFlight = useRef(false);
@@ -56,8 +72,7 @@ export function useProgress(planId: string, readOnly: boolean) {
     inFlight.current = true;
     try {
       setStatus('syncing');
-      const dirty = !readOnly && localStorage.getItem(dirtyKey) === '1';
-      if (dirty) {
+      if (localStorage.getItem(dirtyKey) === '1') {
         const sent = stateRef.current;
         const ok = await pushState(planId, sent);
         if (!ok) {
@@ -74,9 +89,7 @@ export function useProgress(planId: string, readOnly: boolean) {
           return;
         }
         if (remote.updatedAt > stateRef.current.updatedAt) adopt(remote);
-        else if (!readOnly && remote.updatedAt < stateRef.current.updatedAt) {
-          await pushState(planId, stateRef.current);
-        }
+        else if (remote.updatedAt < stateRef.current.updatedAt) await pushState(planId, stateRef.current);
         setStatus('synced');
       }
     } catch {
@@ -88,11 +101,10 @@ export function useProgress(planId: string, readOnly: boolean) {
         void sync();
       }
     }
-  }, [adopt, dirtyKey, planId, readOnly]);
+  }, [adopt, dirtyKey, planId]);
 
   const mutate = useCallback(
     (fn: (s: ProgressState) => ProgressState) => {
-      if (readOnly) return;
       adopt(fn(stateRef.current));
       localStorage.setItem(dirtyKey, '1');
       if (hasBackend) {
@@ -100,7 +112,7 @@ export function useProgress(planId: string, readOnly: boolean) {
         pushTimer.current = setTimeout(() => void sync(), PUSH_DEBOUNCE_MS);
       }
     },
-    [adopt, dirtyKey, readOnly, sync],
+    [adopt, dirtyKey, sync],
   );
 
   useEffect(() => {
@@ -109,42 +121,18 @@ export function useProgress(planId: string, readOnly: boolean) {
     const poll = setInterval(() => void sync(), POLL_MS);
     const onVisible = () => document.visibilityState === 'visible' && void sync();
     const onOnline = () => void sync();
+    const onOffline = () => setStatus('offline');
     document.addEventListener('visibilitychange', onVisible);
     window.addEventListener('online', onOnline);
-    window.addEventListener('offline', () => setStatus('offline'));
+    window.addEventListener('offline', onOffline);
     return () => {
       clearInterval(poll);
       clearTimeout(pushTimer.current);
       document.removeEventListener('visibilitychange', onVisible);
       window.removeEventListener('online', onOnline);
+      window.removeEventListener('offline', onOffline);
     };
   }, [sync]);
 
   return { state, status, mutate };
-}
-
-/** הודעת העידוד האחרונה (נמשכת מהשרת באותו קצב) */
-export function useMessages(planId: string) {
-  const [messages, setMessages] = useState<Message[]>([]);
-  const refresh = useCallback(async () => {
-    if (!hasBackend || !navigator.onLine) return;
-    try {
-      setMessages(await fetchMessages(planId));
-    } catch {
-      /* נשארים עם מה שיש */
-    }
-  }, [planId]);
-
-  useEffect(() => {
-    void refresh();
-    const poll = setInterval(() => void refresh(), POLL_MS);
-    const onVisible = () => document.visibilityState === 'visible' && void refresh();
-    document.addEventListener('visibilitychange', onVisible);
-    return () => {
-      clearInterval(poll);
-      document.removeEventListener('visibilitychange', onVisible);
-    };
-  }, [refresh]);
-
-  return { messages, refresh };
 }

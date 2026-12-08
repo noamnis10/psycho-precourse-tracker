@@ -8,13 +8,13 @@ export function EntryScreen({ invalid }: { invalid?: boolean }) {
   const [error, setError] = useState(false);
 
   function submit() {
-    const parsed = parsePlanInput(value);
-    if (!parsed) {
+    const plan = parsePlanInput(value);
+    if (!plan) {
       setError(true);
       return;
     }
-    saveSession(parsed.plan, parsed.role);
-    window.location.search = `?plan=${parsed.plan}${parsed.role === 'partner' ? '&role=partner' : ''}`;
+    saveSession(plan);
+    window.location.search = `?plan=${plan}`;
   }
 
   return (

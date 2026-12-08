@@ -14,7 +14,6 @@ interface Props {
   /** ימי חזרה: עמודה נוספת "חזרתי" */
   reviewed?: Record<string, string>;
   onToggleReviewed?: (chapterId: number) => void;
-  readOnly?: boolean;
 }
 
 function Cell({ on, label, onClick, disabled }: { on: boolean; label: string; onClick?: () => void; disabled?: boolean }) {
@@ -26,7 +25,7 @@ function Cell({ on, label, onClick, disabled }: { on: boolean; label: string; on
 }
 
 /** 22 הפרקים כשורות בגיליון תשובות: עיגול ללימוד, עיגול לתרגול (ובימי חזרה גם "חזרתי") */
-export function ChapterList({ items, done, onTogglePart, reviewed, onToggleReviewed, readOnly }: Props) {
+export function ChapterList({ items, done, onTogglePart, reviewed, onToggleReviewed }: Props) {
   const withReview = Boolean(onToggleReviewed);
   return (
     <div className={`answers${withReview ? ' with-review' : ''}`}>
@@ -52,11 +51,11 @@ export function ChapterList({ items, done, onTogglePart, reviewed, onToggleRevie
               {(['study', 'practice'] as const).map((kind) => {
                 const key = `${chapterId}:${kind}`;
                 return (
-                  <Cell key={key} on={done[key] !== undefined} label={`${partLabel(kind)} – ${title}`} onClick={() => onTogglePart?.(key)} disabled={readOnly} />
+                  <Cell key={key} on={done[key] !== undefined} label={`${partLabel(kind)} – ${title}`} onClick={() => onTogglePart?.(key)} />
                 );
               })}
               {onToggleReviewed && (
-                <Cell on={reviewed?.[String(chapterId)] !== undefined} label={`חזרתי – ${title}`} onClick={() => onToggleReviewed(chapterId)} disabled={readOnly} />
+                <Cell on={reviewed?.[String(chapterId)] !== undefined} label={`חזרתי – ${title}`} onClick={() => onToggleReviewed(chapterId)} />
               )}
             </li>
           );

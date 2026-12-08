@@ -8,11 +8,10 @@ interface Props {
   streak: number;
   fullDays: number;
   onToggle?: (index: number) => void;
-  readOnly?: boolean;
 }
 
 /** ארבעה סבבים = ארבעה עיגולים 1–4, כמו תשובות במבחן. מתחת לכל עיגול: שעת התזכורת שלו. */
-export function WordsCard({ rounds, streak, fullDays, onToggle, readOnly }: Props) {
+export function WordsCard({ rounds, streak, fullDays, onToggle }: Props) {
   const count = rounds.filter(Boolean).length;
   return (
     <Sheet title="מילים" aside={<span className="num" aria-label={`${count} מתוך ${WORDS_ROUNDS_PER_DAY}`}>{count}/{WORDS_ROUNDS_PER_DAY}</span>}>
@@ -29,7 +28,6 @@ export function WordsCard({ rounds, streak, fullDays, onToggle, readOnly }: Prop
             aria-label={`סבב ${i + 1}, ${REMINDER_TIMES.words[i] ?? ''}`}
             className={`round${rounds[i] ? ' is-checked' : ''}`}
             onClick={() => onToggle?.(i)}
-            disabled={readOnly}
           >
             <span className="round-bubble"><span className="round-n num">{i + 1}</span></span>
             <span className="round-time num">{REMINDER_TIMES.words[i]}</span>

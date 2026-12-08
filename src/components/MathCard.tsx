@@ -20,10 +20,9 @@ interface Props {
   done: DoneMap;
   onTogglePart?: (key: string) => void;
   onContinue?: () => void;
-  readOnly?: boolean;
 }
 
-export function MathCard({ plan, done, onTogglePart, onContinue, readOnly }: Props) {
+export function MathCard({ plan, done, onTogglePart, onContinue }: Props) {
   if (plan.allDone || plan.saturday || plan.listParts.length === 0) return null;
   const preview = plan.mode === 'before';
   return (
@@ -37,13 +36,13 @@ export function MathCard({ plan, done, onTogglePart, onContinue, readOnly }: Pro
             key={p.key}
             checked={done[p.key] !== undefined}
             onChange={() => onTogglePart?.(p.key)}
-            disabled={readOnly || preview}
+            disabled={preview}
             label={`${chapterTitle(p.chapterId)} – ${partLabel(p.kind)}`}
             sub={partSize(p.chapterId, p.kind)}
           />
         ))}
       </div>
-      {plan.canContinue && !readOnly && (
+      {plan.canContinue && (
         <button type="button" className="btn btn-ghost" onClick={onContinue}>
           רוצה להמשיך?
         </button>
