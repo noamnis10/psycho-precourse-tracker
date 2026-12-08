@@ -41,7 +41,6 @@ export function TodayScreen({ state, today, mutate }: Props) {
       <p className="date-line">{withNums(formatDayHe(today))}</p>
       <PaceCard plan={plan} today={today} activity={state} />
       <MessageCard text={daily.text} />
-      <MyNote today={today} />
 
       {showDaily && (
         <WordsCard
@@ -83,6 +82,8 @@ export function TodayScreen({ state, today, mutate }: Props) {
           onToggle={() => mutate((s) => toggleText(s, today))}
         />
       )}
+
+      <MyNote today={today} />
     </div>
   );
 }
