@@ -7,9 +7,10 @@ import { TextCard } from '../components/TextCard';
 import { Sheet } from '../components/Sheet';
 import { WordsCard } from '../components/WordsCard';
 import type { DateKey } from '../lib/dates';
-import { formatDayHe } from '../lib/dates';
+import { formatDateHe, formatDayHe, todayKey } from '../lib/dates';
 import { CHAPTER_IDS, PARTS } from '../lib/model';
-import { computeToday, reviewOrder } from '../lib/pace';
+import { pickEncouragement } from '../lib/encouragement';
+import { computeToday, lagAtStartOfDay, reviewOrder } from '../lib/pace';
 import type { Message } from '../lib/supabase';
 import { emptyRounds, fullDays, roundsDone, textsRead, wordsStreak } from '../lib/streaks';
 import { addExtra, toggleReviewed, togglePart, toggleRound, toggleText, type ProgressState } from '../state/progress';
@@ -25,6 +26,15 @@ interface Props {
 export function TodayScreen({ state, today, readOnly, mutate, message }: Props) {
   const plan = computeToday({ today, parts: PARTS, done: state.done, extra: state.extra[today] ?? 0 });
   const rounds = state.words[today] ?? emptyRounds();
+  // עידוד: הודעה אישית שנשלחה היום מחליפה את העידוד היומי
+  const personal = message && todayKey(new Date(message.created_at)) === today ? message : undefined;
+  const daily = pickEncouragement({
+    today,
+    mode: plan.mode,
+    saturday: plan.saturday,
+    allDone: plan.allDone,
+    lagAtStart: lagAtStartOfDay(today, PARTS, state.done),
+  });
   const showDaily = plan.mode !== 'before';
   const showText = showDaily && !plan.saturday;
 
@@ -32,7 +42,10 @@ export function TodayScreen({ state, today, readOnly, mutate, message }: Props) 
     <div className="screen">
       <p className="date-line">{withNums(formatDayHe(today))}</p>
       <PaceCard plan={plan} today={today} activity={state} />
-      <MessageCard message={message} />
+      <MessageCard
+        text={personal?.body ?? daily.text}
+        personalDate={personal ? formatDateHe(todayKey(new Date(personal.created_at))) : undefined}
+      />
 
       {showDaily && (
         <WordsCard

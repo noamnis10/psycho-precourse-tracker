@@ -24,7 +24,7 @@ export function EncourageScreen({ planId, messages, onSent }: Props) {
     try {
       await postMessage(planId, body);
       setText('');
-      setNote({ ok: true, text: 'נשלח ✓ ההודעה תופיע אצלה במסך "היום".' });
+      setNote({ ok: true, text: 'נשלח ✓ ההודעה תופיע אצלה במסך "היום" עד סוף היום.' });
       onSent();
     } catch {
       setNote({ ok: false, text: 'לא הצלחתי לשלוח. בודקים רשת ומנסים שוב.' });
@@ -45,7 +45,8 @@ export function EncourageScreen({ planId, messages, onSent }: Props) {
 
   return (
     <div className="screen">
-      <Sheet title="שליחת עידוד">
+      <Sheet title="הודעה אישית">
+        <p className="hint">עידוד יומי מופיע אצלה לבד, בלי שתעשה כלום. הודעה שתשלח כאן מחליפה אותו להיום.</p>
         <label className="field">
           <span className="sr-only">הודעה</span>
           <textarea
@@ -57,7 +58,7 @@ export function EncourageScreen({ planId, messages, onSent }: Props) {
           />
         </label>
         <button type="button" className="btn" onClick={() => void send()} disabled={busy || text.trim() === ''}>
-          {busy ? 'שולח…' : 'שלח עידוד'}
+          {busy ? 'שולח…' : 'שלח הודעה'}
         </button>
         {note && (
           <p className={note.ok ? 'note note-ok' : 'note note-err'} role="status">

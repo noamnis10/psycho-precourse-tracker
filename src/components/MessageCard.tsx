@@ -1,13 +1,15 @@
-import { formatDateHe, todayKey } from '../lib/dates';
-import type { Message } from '../lib/supabase';
+interface Props {
+  text: string;
+  /** אם זו הודעה אישית שנשלחה היום: התאריך שלה. בלעדיו זה העידוד היומי */
+  personalDate?: string;
+}
 
-/** הודעת עידוד: הדבר היחיד בכתב יד על גיליון מודפס */
-export function MessageCard({ message }: { message: Message | undefined }) {
-  if (!message) return null;
+/** העידוד של היום: הדבר היחיד בכתב יד על גיליון מודפס */
+export function MessageCard({ text, personalDate }: Props) {
   return (
-    <aside className="note" aria-label="הודעת עידוד">
-      <p className="note-body">{message.body}</p>
-      <p className="note-date num">{formatDateHe(todayKey(new Date(message.created_at)))}</p>
+    <aside className="note" aria-label={personalDate ? 'הודעה אישית' : 'עידוד היום'}>
+      <p className="note-body">{text}</p>
+      {personalDate && <p className="note-date">הודעה אישית · <span className="num">{personalDate}</span></p>}
     </aside>
   );
 }
