@@ -9,6 +9,7 @@
 | [ARCHITECTURE.md](ARCHITECTURE.md) | מבנה הקוד, מודל הנתונים, סנכרון, PWA | מפתחים |
 | [SUPABASE.md](SUPABASE.md) | הקמת השרת, מודל האבטחה ומגבלותיו | מי שמקים או מתחזק |
 | [REMINDERS.md](REMINDERS.md) | תזכורות באייפון דרך לוח שנה | כולם |
+| [UPDATING.md](UPDATING.md) | איך משנים אחרי שהיא כבר משתמשת: מה בטוח, מה דורש זהירות, מתי היא רואה את השינוי | מי שמתחזק |
 | [DEPLOYMENT.md](DEPLOYMENT.md) | פריסה ל־GitHub Pages, משתני סביבה, תקלות נפוצות | מי שמפרס |
 | [DECISIONS.md](DECISIONS.md) | ההחלטות המשמעותיות ולמה | מי ששואל "למה עשו ככה?" |
 
