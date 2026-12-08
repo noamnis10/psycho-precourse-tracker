@@ -987,3 +987,9 @@ mark {
 .btn-row .btn {
   flex: 1;
 }
+
+/* פרק בלי תרגול: במקום עיגול, קו */
+.cell-none {
+  color: var(--rule-strong);
+  font-weight: 700;
+}

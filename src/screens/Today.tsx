@@ -8,7 +8,7 @@ import { Sheet } from '../components/Sheet';
 import { WordsCard } from '../components/WordsCard';
 import type { DateKey } from '../lib/dates';
 import { formatDayHe } from '../lib/dates';
-import { CHAPTER_IDS, PARTS } from '../lib/model';
+import { hasPractice, hasStudy, PARTS } from '../lib/model';
 import { pickEncouragement } from '../lib/encouragement';
 import { computeToday, lagAtStartOfDay, reviewOrder } from '../lib/pace';
 import { emptyRounds, fullDays, roundsDone, textsRead, wordsStreak } from '../lib/streaks';
@@ -65,7 +65,7 @@ export function TodayScreen({ state, today, mutate }: Props) {
       {plan.mode === 'review' && (
         <Sheet title="חזרה" aside={roundsDone(rounds) >= 1 ? 'מילים ✓' : 'לא לשכוח מילים'}>
           <ChapterList
-            items={reviewOrder(CHAPTER_IDS, state.done)}
+            items={reviewOrder(PARTS, state.done).map((i) => ({ ...i, hasPractice: hasPractice(i.chapterId), hasStudy: hasStudy(i.chapterId) }))}
             done={state.done}
             reviewed={state.reviewed}
             onTogglePart={(key) => mutate((s) => togglePart(s, key, today))}

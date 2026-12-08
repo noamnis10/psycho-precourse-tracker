@@ -8,7 +8,7 @@ import { REMINDER_TIMES } from '../config/plan';
 import { downloadIcs } from '../lib/ics';
 import { resolveWordTimes } from '../lib/wordTimes';
 import { daysHe } from '../lib/labels';
-import { CHAPTER_IDS, PARTS } from '../lib/model';
+import { CHAPTER_IDS, hasPractice, hasStudy, partsOfChapter, PARTS } from '../lib/model';
 import { LOCAL_PLAN } from '../lib/session';
 import { chapterStatus, progressFraction } from '../lib/pace';
 import { fullDays, textsRead, wordsStreak } from '../lib/streaks';
@@ -24,7 +24,12 @@ interface Props {
 export function ProgressScreen({ state, today, planId, mutate }: Props) {
   const pct = Math.round(progressFraction(PARTS, state.done) * 100);
   const doneParts = PARTS.filter((p) => state.done[p.key] !== undefined).length;
-  const items = CHAPTER_IDS.map((chapterId) => ({ chapterId, status: chapterStatus(chapterId, state.done) }));
+  const items = CHAPTER_IDS.map((chapterId) => ({
+    chapterId,
+    status: chapterStatus(partsOfChapter(chapterId), state.done),
+    hasPractice: hasPractice(chapterId),
+    hasStudy: hasStudy(chapterId),
+  }));
   const streak = wordsStreak(state.words, today);
 
   return (
