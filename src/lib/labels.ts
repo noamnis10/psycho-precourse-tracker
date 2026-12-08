@@ -3,7 +3,7 @@ import type { ChapterStatus } from './pace';
 
 export const chapterTitle = (id: number): string => CHAPTERS.find((c) => c.id === id)?.title ?? `פרק ${id}`;
 
-export const partLabel = (kind: 'study' | 'practice'): string => (kind === 'study' ? 'לימוד' : 'תרגול');
+export const partLabel = (kind: 'study' | 'practice'): string => (kind === 'study' ? 'מבוא' : 'תרגול');
 
 /** "יום אחד" / "יומיים" / "3 ימים" */
 export function daysHe(n: number): string {
@@ -14,7 +14,7 @@ export function daysHe(n: number): string {
 
 export const statusLabel: Record<ChapterStatus, string> = {
   none: 'לא התחיל',
-  study: 'לימוד ✓',
+  study: 'מבוא ✓',
   practice: 'תרגול ✓',
   done: 'הושלם',
 };

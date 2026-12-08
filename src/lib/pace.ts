@@ -84,7 +84,7 @@ export function hasVariedWeights(parts: Part[]): boolean {
 
 /**
  * ממלא יום לפי הסדר, ביחידות של פרק:
- *  - פרק שהחלקים שנשארו בו נכנסים בתקרה נלקח **כולו** (לימוד ותרגול ביחד), או נדחה כולו ליום הבא אם אין לו מקום.
+ *  - פרק שהחלקים שנשארו בו נכנסים בתקרה נלקח **כולו** (מבוא ותרגול ביחד), או נדחה כולו ליום הבא אם אין לו מקום.
  *    כך פרקים קצרים משתלבים (כמה פרקים ביום), ואף פרק קטן לא נשבר באמצע.
  *  - פרק שגדול מהתקרה מתפצל לפי חלקים (מבוא היום, תרגול מחר), ובשארית היום אפשר להמשיך לפרק הבא.
  *  - תמיד לפחות חלק אחד, גם אם הוא לבדו מעל התקרה.
@@ -303,7 +303,7 @@ export type ChapterStatus = 'none' | 'study' | 'practice' | 'done';
 export function chapterStatus(chapterParts: Part[], done: DoneMap): ChapterStatus {
   const study = chapterParts.find((p) => p.kind === 'study');
   const practice = chapterParts.find((p) => p.kind === 'practice');
-  const s = study ? done[study.key] !== undefined : null; // null = אין חלק לימוד בפרק
+  const s = study ? done[study.key] !== undefined : null; // null = אין חלק מבוא בפרק
   const p = practice ? done[practice.key] !== undefined : null;
   if (s === null) return p ? 'done' : 'none';
   if (p === null) return s ? 'done' : 'none';

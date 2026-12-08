@@ -1,7 +1,7 @@
 import { CHAPTER_IDS, PARTS } from '../lib/model';
 import type { DoneMap } from '../lib/pace';
 
-/** סרגל: 22 פרקים, כל אחד בשני חלקים (לימוד | תרגול), ברוחב יחסי למשקל. */
+/** סרגל: 22 פרקים, כל אחד בשני חלקים (מבוא | תרגול), ברוחב יחסי למשקל. */
 export function ProgressRuler({ done }: { done: DoneMap }) {
   return (
     <div className="ruler" aria-hidden="true">

@@ -219,14 +219,14 @@ describe('משקלים לפי נתוני עמודים', () => {
   it('פרק שלא מולא מקבל את ממוצע החלקים מאותו סוג, ולא אפס', () => {
     const chapters = CHAPTERS.map((c, i) => (i < 2 ? { ...c, pages: 10, practicePages: 30 } : { ...c, pages: null, practicePages: null }));
     const ps = buildParts(chapters, { PAGE_COEF: 1, PRACTICE_COEF: 1 });
-    expect(ps[4].weight).toBe(10); // לימוד של פרק 3
+    expect(ps[4].weight).toBe(10); // מבוא של פרק 3
     expect(ps[5].weight).toBe(30); // תרגול של פרק 3
   });
 });
 
 describe('מצב פרק', () => {
   const ch = (id: number) => parts.filter((p) => p.chapterId === id);
-  it('לא התחיל / לימוד / תרגול / הושלם', () => {
+  it('לא התחיל / מבוא / תרגול / הושלם', () => {
     expect(chapterStatus(ch(1), {})).toBe('none');
     expect(chapterStatus(ch(1), { '1:study': 'x' })).toBe('study');
     expect(chapterStatus(ch(1), { '1:practice': 'x' })).toBe('practice');
@@ -245,7 +245,7 @@ describe('פרק בלי תרגול (practicePages: 0)', () => {
     expect(ps.some((p) => p.key === '5:practice')).toBe(false);
   });
 
-  it('הוא נחשב "הושלם" כשהלימוד סומן', () => {
+  it('הוא נחשב "הושלם" כשהמבוא סומן', () => {
     expect(chapterStatus(ch5, {})).toBe('none');
     expect(chapterStatus(ch5, { '5:study': '2026-12-10' })).toBe('done');
   });

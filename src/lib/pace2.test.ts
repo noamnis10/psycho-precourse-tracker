@@ -7,7 +7,7 @@ import { buildParts } from './weights';
 const dates: PlanDates = { start: '2026-12-08', mathEnd: '2027-01-19', bufferStart: '2027-01-20', bufferEnd: '2027-01-23', courseStart: '2027-01-24' };
 
 // עותק קבוע של נתוני הפרקים (לא נקרא מהקובץ החי, כדי שעדכון מספרים לא ישבור את הבדיקה)
-// [לימוד, תרגול]. 0 = אין חלק כזה בפרק.
+// [מבוא, תרגול]. 0 = אין חלק כזה בפרק.
 const PAGES: [number, number][] = [
   [17, 18], [30, 17], [22, 7], [15, 18], [9, 0], [7, 2], [29, 4], [23, 9], [0, 2], [14, 5], [11, 4],
   [15, 6], [25, 4], [17, 6], [24, 5], [26, 0], [11, 4], [15, 4], [22, 12], [8, 1], [11, 4], [15, 5],
@@ -16,7 +16,7 @@ const real = buildParts(CHAPTERS.map((c, i) => ({ ...c, pages: PAGES[i][0], prac
 
 describe('פרק שהוא תרגול בלבד (pages: 0)', () => {
   const ch9 = real.filter((p) => p.chapterId === 9);
-  it('אין לו חלק לימוד, רק תרגול במשקל העמודים שלו', () => {
+  it('אין לו חלק מבוא, רק תרגול במשקל העמודים שלו', () => {
     expect(ch9.map((p) => [p.kind, p.weight])).toEqual([['practice', 2]]);
     expect(real.some((p) => p.key === '9:study')).toBe(false);
   });
@@ -24,7 +24,7 @@ describe('פרק שהוא תרגול בלבד (pages: 0)', () => {
     expect(chapterStatus(ch9, {})).toBe('none');
     expect(chapterStatus(ch9, { '9:practice': '2026-12-20' })).toBe('done');
   });
-  it('41 חלקים: 21 לימוד ו-20 תרגול, ומשקל כולל 503', () => {
+  it('41 חלקים: 21 מבוא ו-20 תרגול, ומשקל כולל 503', () => {
     expect(real).toHaveLength(41);
     expect(real.filter((p) => p.kind === 'study')).toHaveLength(21);
     expect(real.filter((p) => p.kind === 'practice')).toHaveLength(20);
@@ -42,7 +42,7 @@ describe('"פרק ביום": מילוי הרשימה עד תקרה', () => {
     expect(hasVariedWeights(buildParts(CHAPTERS.map((c) => ({ ...c, pages: null, practicePages: null }))))).toBe(false);
   });
 
-  it('היום הראשון: חלק אחד (משוואות לימוד, 17), כי התרגול (18) כבר לא נכנס בתקרה 30', () => {
+  it('היום הראשון: חלק אחד (משוואות מבוא, 17), כי התרגול (18) כבר לא נכנס בתקרה 30', () => {
     const plan = computeToday({ today: '2026-12-08', parts: real, done: {}, dates });
     expect(plan.targetWeight).toBe(30);
     expect(plan.targetParts.map((p) => p.key)).toEqual(['1:study']);

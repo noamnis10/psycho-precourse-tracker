@@ -27,19 +27,19 @@ function Cell({ on, label, onClick, disabled }: { on: boolean; label: string; on
   );
 }
 
-/** "לימוד 17 · תרגול 18 עמ׳", או "לימוד 9 עמ׳ · בלי תרגול", או "בלי לימוד · תרגול 2 עמ׳" */
+/** "מבוא 17 · תרגול 18 עמ׳", או "מבוא 9 עמ׳ · בלי תרגול", או "בלי מבוא · תרגול 2 עמ׳" */
 function sizesText(chapterId: number, hasStudy: boolean, hasPractice: boolean): string {
   const study = hasStudy ? partSize(chapterId, 'study')?.replace(' עמ׳', '') : null;
   const practice = hasPractice ? partSize(chapterId, 'practice')?.replace(' עמ׳', '') : null;
   const pieces = [
-    study ? { text: `לימוד ${study}`, numeric: true } : { text: 'בלי לימוד', numeric: false },
+    study ? { text: `מבוא ${study}`, numeric: true } : { text: 'בלי מבוא', numeric: false },
     practice ? { text: `תרגול ${practice}`, numeric: true } : { text: 'בלי תרגול', numeric: false },
   ];
   const lastNumeric = pieces.map((x) => x.numeric).lastIndexOf(true);
   return pieces.map((x, i) => (i === lastNumeric ? `${x.text} עמ׳` : x.text)).join(' · ');
 }
 
-/** 22 הפרקים כשורות בגיליון תשובות: עיגול ללימוד, עיגול לתרגול (ובימי חזרה גם "חזרתי") */
+/** 22 הפרקים כשורות בגיליון תשובות: עיגול למבוא, עיגול לתרגול (ובימי חזרה גם "חזרתי") */
 export function ChapterList({ items, done, onTogglePart, reviewed, onToggleReviewed }: Props) {
   const withReview = Boolean(onToggleReviewed);
   return (
@@ -47,7 +47,7 @@ export function ChapterList({ items, done, onTogglePart, reviewed, onToggleRevie
       <div className="answers-head" aria-hidden="true">
         <span />
         <span>פרק</span>
-        <span>לימוד</span>
+        <span>מבוא</span>
         <span>תרגול</span>
         {withReview && <span>חזרתי</span>}
       </div>

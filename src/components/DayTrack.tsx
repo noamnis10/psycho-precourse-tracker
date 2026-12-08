@@ -50,7 +50,7 @@ export function DayTrack({ cells, today }: { cells: TrackCell[]; today: string }
         })}
       </div>
       <p className="track-legend">
-        <span><i className="key key-study" />לימוד</span>
+        <span><i className="key key-study" />יום לימוד</span>
         <span><i className="key key-rest" />שבת</span>
         <span><i className="key key-review" />חזרה</span>
         <span><i className="key key-course" />קורס</span>

@@ -11,9 +11,9 @@ describe('נתוני הפרקים האמיתיים', () => {
     expect(CHAPTERS[21].title).toBe('חיובי שלילי');
   });
 
-  it('עמודי לימוד ועמודי תרגול: מספר שלם, 0 = אין חלק כזה, ובכל פרק יש לפחות חלק אחד', () => {
+  it('עמודי מבוא ועמודי תרגול: מספר שלם, 0 = אין חלק כזה, ובכל פרק יש לפחות חלק אחד', () => {
     for (const c of CHAPTERS) {
-      expect(Number.isInteger(c.pages) && (c.pages as number) >= 0, `לימוד ${c.id}`).toBe(true);
+      expect(Number.isInteger(c.pages) && (c.pages as number) >= 0, `מבוא ${c.id}`).toBe(true);
       expect(Number.isInteger(c.practicePages) && (c.practicePages as number) >= 0, `תרגול ${c.id}`).toBe(true);
       expect((c.pages as number) + (c.practicePages as number), `פרק ${c.id} בלי שום חלק`).toBeGreaterThan(0);
     }
@@ -31,7 +31,7 @@ describe('נתוני הפרקים האמיתיים', () => {
     }
   });
 
-  it('החלקים לפי הסדר: פרק 1 לימוד, פרק 1 תרגול, פרק 2 לימוד...', () => {
+  it('החלקים לפי הסדר: פרק 1 מבוא, פרק 1 תרגול, פרק 2 מבוא...', () => {
     const order = PARTS.map((p) => p.chapterId);
     expect([...order].sort((a, b) => a - b)).toEqual(order);
     expect(PARTS[0].key).toBe('1:study');

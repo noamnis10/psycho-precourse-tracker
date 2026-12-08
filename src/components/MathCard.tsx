@@ -4,7 +4,7 @@ import { chapterTitle, partLabel, partSize } from '../lib/labels';
 import type { DoneMap, TodayPlan } from '../lib/pace';
 import type { Part } from '../lib/weights';
 
-/** "חזקות – לימוד + תרגול · שורשים – לימוד" */
+/** "חזקות – מבוא + תרגול · שורשים – מבוא" */
 function summarize(parts: Part[]): string {
   const groups: { id: number; kinds: string[] }[] = [];
   for (const p of parts) {
