@@ -42,7 +42,7 @@
 
 ## עדכון תוכן (נפוץ)
 
-עדכון עמודי הלימוד והתרגול (`pages`/`practicePages`), או שינוי שעות: עורכים את `src/config/plan.ts`, מריצים `npm test`, ודוחפים ל־`main`. שעות תזכורות דורשות גם `npm run ics`.
+עדכון עמודי המבוא והתרגול (`pages`/`practicePages`), או שינוי שעות: עורכים את `src/config/plan.ts`, מריצים `npm test`, ודוחפים ל־`main`. שעות תזכורות דורשות גם `npm run ics`.
 
 ## תקלות נפוצות
 
