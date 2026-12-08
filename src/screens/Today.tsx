@@ -12,7 +12,8 @@ import { CHAPTER_IDS, PARTS } from '../lib/model';
 import { pickEncouragement } from '../lib/encouragement';
 import { computeToday, lagAtStartOfDay, reviewOrder } from '../lib/pace';
 import { emptyRounds, fullDays, roundsDone, textsRead, wordsStreak } from '../lib/streaks';
-import { addExtra, toggleReviewed, togglePart, toggleRound, toggleText, type ProgressState } from '../state/progress';
+import { resolveWordTimes } from '../lib/wordTimes';
+import { addExtra, setWordTimes, toggleReviewed, togglePart, toggleRound, toggleText, type ProgressState } from '../state/progress';
 
 interface Props {
   state: ProgressState;
@@ -43,6 +44,9 @@ export function TodayScreen({ state, today, mutate }: Props) {
       {showDaily && (
         <WordsCard
           rounds={rounds}
+          times={resolveWordTimes(state.wordTimes)}
+          isDefaultTimes={!state.wordTimes}
+          onChangeTimes={(times) => mutate((s) => setWordTimes(s, times))}
           streak={wordsStreak(state.words, today)}
           fullDays={fullDays(state.words)}
           onToggle={(i) => mutate((s) => toggleRound(s, today, i))}

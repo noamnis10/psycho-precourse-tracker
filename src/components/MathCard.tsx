@@ -26,7 +26,7 @@ export function MathCard({ plan, done, onTogglePart, onContinue }: Props) {
   if (plan.allDone || plan.saturday || plan.listParts.length === 0) return null;
   const preview = plan.mode === 'before';
   return (
-    <Sheet title="מתמטיקה" aside={plan.targetComplete ? <span className="stamp">יעד היום הושלם ✓</span> : undefined}>
+    <Sheet title="כמותי" aside={plan.targetComplete ? <span className="stamp">יעד היום הושלם ✓</span> : undefined}>
       <p className="today-goal">
         <span className="hint">היום:</span> {summarize(plan.targetParts)}
       </p>

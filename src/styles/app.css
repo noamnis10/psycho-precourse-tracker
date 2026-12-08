@@ -930,3 +930,60 @@ mark {
     transition: none !important;
   }
 }
+
+/* ───────── עריכת שעות הסבבים ───────── */
+.link-btn {
+  align-self: flex-start;
+  min-height: 44px;
+  padding: 0;
+  background: none;
+  border: 0;
+  color: var(--ink);
+  font-weight: 700;
+  font-size: 0.95rem;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+
+.times-edit {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 12px;
+  border-top: 1.5px dashed var(--rule-strong);
+}
+
+.time-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-weight: 600;
+}
+
+.time-row input {
+  width: 9.5rem;
+  min-height: 48px;
+  border: 1.5px solid var(--ink);
+  border-radius: 8px;
+  padding: 0 12px;
+  background: #fff;
+  font-family: var(--f-mono);
+  font-size: 1.15rem;
+  text-align: center;
+}
+
+.time-row input:focus {
+  outline: 3px solid var(--marker);
+  outline-offset: 0;
+}
+
+.btn-row {
+  display: flex;
+  gap: 10px;
+}
+
+.btn-row .btn {
+  flex: 1;
+}

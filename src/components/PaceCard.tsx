@@ -24,7 +24,7 @@ function headline(plan: TodayPlan, today: DateKey): Headline {
   }
   if (plan.mode === 'course') return { title: 'הקורס התחיל. בהצלחה!' };
   if (plan.allDone) {
-    return { title: 'סיימת את כל המתמטיקה', body: 'נשאר רק לחזור על מה שבא לך עד הקורס.' };
+    return { title: 'סיימת את כל הכמותי', body: 'נשאר רק לחזור על מה שבא לך עד הקורס.' };
   }
   const pace = plan.pace;
   const paceTitle =

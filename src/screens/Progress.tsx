@@ -4,7 +4,9 @@ import { ProgressRuler } from '../components/ProgressRuler';
 import { Sheet } from '../components/Sheet';
 import { SITE_URL } from '../config/plan';
 import type { DateKey } from '../lib/dates';
+import { REMINDER_TIMES } from '../config/plan';
 import { downloadIcs } from '../lib/ics';
+import { resolveWordTimes } from '../lib/wordTimes';
 import { daysHe } from '../lib/labels';
 import { CHAPTER_IDS, PARTS } from '../lib/model';
 import { LOCAL_PLAN } from '../lib/session';
@@ -28,8 +30,8 @@ export function ProgressScreen({ state, today, planId, mutate }: Props) {
   return (
     <div className="screen">
       <section className="hero hero-progress">
-        <span className="eyebrow">מתמטיקה</span>
-        <p className="big" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct} aria-label="התקדמות במתמטיקה">
+        <span className="eyebrow">כמותי</span>
+        <p className="big" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct} aria-label="התקדמות בחלק הכמותי">
           <span className="num">{pct}</span>
           <span className="big-unit num">%</span>
         </p>
@@ -37,7 +39,7 @@ export function ProgressScreen({ state, today, planId, mutate }: Props) {
         <p className="hint">{withNums(`${doneParts} מתוך ${PARTS.length} חלקים הושלמו. כל קטע ברוחב יחסי למשקל שלו.`)}</p>
       </section>
 
-      <Sheet title="סטטיסטיקה">
+      <Sheet title="הסטטיסטיקה שלך">
         <dl className="leaders">
           <div>
             <dt>רצף מילים</dt>
@@ -63,7 +65,10 @@ export function ProgressScreen({ state, today, planId, mutate }: Props) {
           מוסיפה ללוח השנה אירועים חוזרים עם התראה. כדאי לפתוח את הכפתור מ־Safari. אחרי ההוספה לבחור בלוח שנה ייעודי כדי שיהיה קל למחוק.
         </p>
         {/* קישור בתוך האירוע רק עם plan אישי (מסונכרן בין Safari למסך הבית). ראו ics.ts */}
-        <button type="button" className="btn" onClick={() => downloadIcs(planId === LOCAL_PLAN ? undefined : `${SITE_URL}?plan=${planId}`)}>
+        <button type="button" className="btn" onClick={() =>
+            downloadIcs(planId === LOCAL_PLAN ? undefined : `${SITE_URL}?plan=${planId}`, { ...REMINDER_TIMES, words: resolveWordTimes(state.wordTimes) })
+          }
+        >
           הוסף תזכורות לאייפון
         </button>
         <p className="hint">
