@@ -21,11 +21,13 @@
 ├─ docs/                      התיעוד (כולל screenshots/)
 ├─ src/
 │  ├─ config/plan.ts          הקובץ היחיד שמעדכנים: תאריכים, פרקים, משקלים, שעות תזכורות
+│  ├─ config/encouragements.ts  מאגרי העידוד היומי (עורכים חופשי)
 │  ├─ lib/                    לוגיקה טהורה, בלי React
 │  │  ├─ dates.ts             "היום" לפי ירושלים, שבתות, ספירת ימי לימוד
 │  │  ├─ weights.ts           משקל כל חלק (44 חלקים)
 │  │  ├─ pace.ts              מנוע הקצב: יעד יומי, מד מצב, מצבי תקופה  (+ pace.test.ts)
 │  │  ├─ streaks.ts           רצף מילים, ימים מלאים, מונה טקסטים        (+ streaks.test.ts)
+│  │  ├─ encouragement.ts     בחירת העידוד היומי לפי תאריך ומצב                (+ encouragement.test.ts)
 │  │  ├─ track.ts             מסלול 48 הימים (שבתות, חזרה, ימים עם סימון)  (+ track.test.ts)
 │  │  ├─ ics.ts               מחולל קובץ לוח השנה                       (+ ics.test.ts)
 │  │  ├─ supabase.ts          לקוח Supabase ועטיפות ל-4 פונקציות ה-RPC

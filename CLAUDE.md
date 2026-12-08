@@ -15,6 +15,7 @@ npm run ics         # מחדש public/reminders.ics אחרי שינוי שעות
 
 - `src/config/plan.ts`: כל ההגדרות (תאריכים, 22 פרקים, `pages`/`questions`, מקדמי משקל, שעות תזכורות). **שם מעדכנים תוכן.**
 - `src/lib/pace.ts`: מנוע הקצב. פונקציות טהורות, ה"היום" מועבר כפרמטר. `pace.test.ts` מכסה את התרחישים.
+- `src/config/encouragements.ts` ו־`src/lib/encouragement.ts`: העידוד היומי (מאגרים לפי סוג יום, בחירה לפי תאריך). במאגר `study` חייבות להיות לפחות 48 הודעות.
 - `src/state/`: מבנה מצב ההתקדמות (`progress.ts`) וסנכרון (`useProgress.ts`).
 - `supabase/schema.sql`: הגישה לנתונים רק דרך 4 פונקציות RPC (`get_state`, `save_state`, `list_messages`, `send_message`).
 
