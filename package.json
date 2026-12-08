@@ -10,7 +10,8 @@
     "preview": "vite preview",
     "test": "vitest run",
     "ics": "tsx scripts/generate-ics.ts",
-    "icons": "node scripts/generate-icons.mjs"
+    "icons": "node scripts/generate-icons.mjs",
+    "schedule": "tsx scripts/schedule.ts"
   },
   "dependencies": {
     "@fontsource/assistant": "^5.3.1",
