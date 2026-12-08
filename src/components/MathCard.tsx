@@ -1,4 +1,5 @@
 import { CheckRow } from './Check';
+import { Sheet } from './Sheet';
 import { chapterTitle, partLabel, partSize } from '../lib/labels';
 import type { DoneMap, TodayPlan } from '../lib/pace';
 import type { Part } from '../lib/weights';
@@ -26,11 +27,7 @@ export function MathCard({ plan, done, onTogglePart, onContinue, readOnly }: Pro
   if (plan.allDone || plan.saturday || plan.listParts.length === 0) return null;
   const preview = plan.mode === 'before';
   return (
-    <section className="card">
-      <div className="card-head">
-        <h2>מתמטיקה</h2>
-        {plan.targetComplete && <span className="counter good">יעד היום הושלם ✓</span>}
-      </div>
+    <Sheet title="מתמטיקה" aside={plan.targetComplete ? <span className="stamp">יעד היום הושלם ✓</span> : undefined}>
       <p className="today-goal">
         <span className="hint">היום:</span> {summarize(plan.targetParts)}
       </p>
@@ -51,6 +48,6 @@ export function MathCard({ plan, done, onTogglePart, onContinue, readOnly }: Pro
           רוצה להמשיך?
         </button>
       )}
-    </section>
+    </Sheet>
   );
 }

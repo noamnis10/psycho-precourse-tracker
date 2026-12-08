@@ -46,6 +46,7 @@ function Shell({ planId, partner }: { planId: string; partner: boolean }) {
         )}
         {tab === 'cheer' && partner && <EncourageScreen planId={planId} messages={messages} onSent={() => void refresh()} />}
         <p className={`sync sync-${status}`} role="status">
+          <i className="sync-dot" aria-hidden="true" />
           {STATUS_TEXT[status]}
         </p>
       </main>
@@ -58,6 +59,7 @@ function Shell({ planId, partner }: { planId: string; partner: boolean }) {
             aria-current={tab === id ? 'page' : undefined}
             onClick={() => setTab(id)}
           >
+            <span className="tab-bubble" aria-hidden="true" />
             {label}
           </button>
         ))}

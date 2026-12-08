@@ -1,10 +1,14 @@
 import { ChapterList } from '../components/ChapterList';
-import { downloadIcs } from '../lib/ics';
+import { withNums } from '../components/Num';
+import { ProgressRuler } from '../components/ProgressRuler';
+import { Sheet } from '../components/Sheet';
 import { SITE_URL } from '../config/plan';
+import type { DateKey } from '../lib/dates';
+import { downloadIcs } from '../lib/ics';
+import { daysHe } from '../lib/labels';
 import { CHAPTER_IDS, PARTS } from '../lib/model';
 import { chapterStatus, progressFraction } from '../lib/pace';
 import { fullDays, textsRead, wordsStreak } from '../lib/streaks';
-import type { DateKey } from '../lib/dates';
 import { togglePart, type ProgressState } from '../state/progress';
 
 interface Props {
@@ -16,64 +20,48 @@ interface Props {
 }
 
 export function ProgressScreen({ state, today, readOnly, planId, mutate }: Props) {
-  const fraction = progressFraction(PARTS, state.done);
-  const pct = Math.round(fraction * 100);
+  const pct = Math.round(progressFraction(PARTS, state.done) * 100);
   const doneParts = PARTS.filter((p) => state.done[p.key] !== undefined).length;
   const items = CHAPTER_IDS.map((chapterId) => ({ chapterId, status: chapterStatus(chapterId, state.done) }));
   const streak = wordsStreak(state.words, today);
 
   return (
     <div className="screen">
-      <section className="card">
-        <div className="card-head">
-          <h2>מתמטיקה</h2>
-          <span className="counter">{pct}%</span>
-        </div>
-        <div className="bar" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct} aria-label="התקדמות במתמטיקה">
-          <div className="bar-fill" style={{ width: `${pct}%` }} />
-        </div>
-        <p className="hint">
-          {doneParts} מתוך {PARTS.length} חלקים הושלמו
+      <section className="hero hero-progress">
+        <span className="eyebrow">מתמטיקה</span>
+        <p className="big" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct} aria-label="התקדמות במתמטיקה">
+          <span className="num">{pct}</span>
+          <span className="big-unit num">%</span>
         </p>
+        <ProgressRuler done={state.done} />
+        <p className="hint">{withNums(`${doneParts} מתוך ${PARTS.length} חלקים הושלמו. כל קטע ברוחב יחסי למשקל שלו.`)}</p>
       </section>
 
-      <section className="card">
-        <h2>סטטיסטיקה</h2>
-        <div className="stats">
-          <div className="stat">
-            <strong>{streak}</strong>
-            <span>{streak === 1 ? 'יום' : 'ימים'} ברצף מילים</span>
+      <Sheet title="סטטיסטיקה">
+        <dl className="leaders">
+          <div>
+            <dt>רצף מילים</dt>
+            <dd>{streak === 0 ? <span className="num">0</span> : withNums(daysHe(streak))}</dd>
           </div>
-          <div className="stat">
-            <strong>{fullDays(state.words)}</strong>
-            <span>ימים מלאים (4/4)</span>
+          <div>
+            <dt>ימים מלאים (4/4)</dt>
+            <dd className="num">{fullDays(state.words)}</dd>
           </div>
-          <div className="stat">
-            <strong>{textsRead(state.texts)}</strong>
-            <span>טקסטים שנקראו</span>
+          <div>
+            <dt>טקסטים שנקראו</dt>
+            <dd className="num">{textsRead(state.texts)}</dd>
           </div>
-        </div>
-      </section>
+        </dl>
+      </Sheet>
 
-      <section className="card">
-        <div className="card-head">
-          <h2>פרקים</h2>
-          {!readOnly && <span className="hint">אפשר ללחוץ שוב כדי לבטל</span>}
-        </div>
-        <ChapterList
-          items={items}
-          done={state.done}
-          readOnly={readOnly}
-          onTogglePart={(key) => mutate((s) => togglePart(s, key, today))}
-        />
-      </section>
+      <Sheet title="פרקים" aside={!readOnly ? 'לחיצה שוב מבטלת' : undefined}>
+        <ChapterList items={items} done={state.done} readOnly={readOnly} onTogglePart={(key) => mutate((s) => togglePart(s, key, today))} />
+      </Sheet>
 
       {!readOnly && (
-        <section className="card">
-          <h2>תזכורות באייפון</h2>
+        <Sheet title="תזכורות באייפון">
           <p className="hint">
-            מוסיפה ללוח השנה אירועים חוזרים עם התראה. כדאי לפתוח את הכפתור מ־Safari.
-            אחרי ההוספה לבחור בלוח שנה ייעודי כדי שיהיה קל למחוק.
+            מוסיפה ללוח השנה אירועים חוזרים עם התראה. כדאי לפתוח את הכפתור מ־Safari. אחרי ההוספה לבחור בלוח שנה ייעודי כדי שיהיה קל למחוק.
           </p>
           <button type="button" className="btn" onClick={() => downloadIcs(`${SITE_URL}?plan=${planId}`)}>
             הוסף תזכורות לאייפון
@@ -81,7 +69,7 @@ export function ProgressScreen({ state, today, readOnly, planId, mutate }: Props
           <p className="hint">
             אם הכפתור לא עובד, <a href={`${import.meta.env.BASE_URL}reminders.ics`}>אפשר להוריד את הקובץ הכללי</a>.
           </p>
-        </section>
+        </Sheet>
       )}
     </div>
   );

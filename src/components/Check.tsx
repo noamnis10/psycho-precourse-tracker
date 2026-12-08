@@ -1,13 +1,5 @@
 import type { ReactNode } from 'react';
 
-function Tick() {
-  return (
-    <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
-      <path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-  );
-}
-
 interface Props {
   checked: boolean;
   onChange?: () => void;
@@ -16,7 +8,7 @@ interface Props {
   disabled?: boolean;
 }
 
-/** שורה עם תיבת סימון גדולה לאגודל */
+/** שורה עם עיגול למילוי (כמו בגיליון תשובות). כל השורה לחיצה. */
 export function CheckRow({ checked, onChange, label, sub, disabled }: Props) {
   return (
     <button
@@ -27,7 +19,7 @@ export function CheckRow({ checked, onChange, label, sub, disabled }: Props) {
       onClick={onChange}
       disabled={disabled}
     >
-      <span className="box">{checked && <Tick />}</span>
+      <span className="bubble" aria-hidden="true" />
       <span className="row-text">
         <span className="row-label">{label}</span>
         {sub && <span className="row-sub">{sub}</span>}
@@ -35,5 +27,3 @@ export function CheckRow({ checked, onChange, label, sub, disabled }: Props) {
     </button>
   );
 }
-
-export { Tick };

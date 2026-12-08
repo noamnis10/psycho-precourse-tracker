@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Sheet } from '../components/Sheet';
 import { parsePlanInput, saveSession } from '../lib/session';
 
 /** מסך ראשון כשאין plan (למשל באפליקציה שנפתחה ממסך הבית בלי הקישור) */
@@ -18,8 +19,10 @@ export function EntryScreen({ invalid }: { invalid?: boolean }) {
 
   return (
     <div className="screen entry">
-      <section className="card">
-        <h1>{invalid ? 'הקישור לא מזוהה' : 'ברוכה הבאה'}</h1>
+      <h1 className="hero-title entry-title">
+        <mark>{invalid ? 'הקישור לא מזוהה' : 'ברוכה הבאה'}</mark>
+      </h1>
+      <Sheet title="קישור אישי">
         <p className="hint">
           {invalid
             ? 'לא מצאתי תוכנית שמתאימה לקישור הזה. אפשר להדביק כאן את הקישור המלא שנשלח אלייך.'
@@ -44,7 +47,7 @@ export function EntryScreen({ invalid }: { invalid?: boolean }) {
         <button type="button" className="btn" onClick={submit} disabled={value.trim() === ''}>
           המשך
         </button>
-      </section>
+      </Sheet>
     </div>
   );
 }

@@ -1,4 +1,5 @@
 import { CheckRow } from './Check';
+import { Sheet } from './Sheet';
 
 interface Props {
   done: boolean;
@@ -9,12 +10,8 @@ interface Props {
 
 export function TextCard({ done, total, onToggle, readOnly }: Props) {
   return (
-    <section className="card">
-      <div className="card-head">
-        <h2>טקסט בעברית</h2>
-        <span className="counter">{total} עד עכשיו</span>
-      </div>
+    <Sheet title="טקסט בעברית" aside={<><span className="num">{total}</span> עד עכשיו</>}>
       <CheckRow checked={done} onChange={onToggle} disabled={readOnly} label="קראתי טקסט היום" sub="אפשר לדלג, זה לא נחשב פיגור" />
-    </section>
+    </Sheet>
   );
 }

@@ -2,9 +2,11 @@ import { DATES } from '../config/plan';
 import { diffDays, formatDateHe, type DateKey } from '../lib/dates';
 import { daysHe } from '../lib/labels';
 import type { TodayPlan } from '../lib/pace';
+import { buildTrack, studyDayNumber, type ActivityInput } from '../lib/track';
+import { DayTrack } from './DayTrack';
+import { withNums } from './Num';
 
 interface Headline {
-  tone: 'good' | 'calm' | 'soft';
   title: string;
   body?: string;
 }
@@ -13,17 +15,16 @@ function headline(plan: TodayPlan, today: DateKey): Headline {
   if (plan.mode === 'before') {
     const d = diffDays(today, DATES.start);
     return {
-      tone: 'soft',
       title: d === 1 ? 'מתחילים מחר' : `מתחילים ב־${formatDateHe(DATES.start)}`,
       body: 'זו תצוגה מקדימה של היום הראשון.',
     };
   }
   if (plan.mode === 'review') {
-    return { tone: 'soft', title: 'ימי חזרה', body: 'בוחרים על מה לחזור. פרקים שלא הושלמו מופיעים ראשונים.' };
+    return { title: 'ימי חזרה', body: 'בוחרים על מה לחזור. פרקים שלא הושלמו מופיעים ראשונים.' };
   }
-  if (plan.mode === 'course') return { tone: 'good', title: 'הקורס התחיל. בהצלחה! 🎓' };
+  if (plan.mode === 'course') return { title: 'הקורס התחיל. בהצלחה!' };
   if (plan.allDone) {
-    return { tone: 'good', title: 'סיימת את כל המתמטיקה 🎉', body: 'נשאר רק לחזור על מה שבא לך עד הקורס.' };
+    return { title: 'סיימת את כל המתמטיקה', body: 'נשאר רק לחזור על מה שבא לך עד הקורס.' };
   }
   const pace = plan.pace;
   const paceTitle =
@@ -34,33 +35,53 @@ function headline(plan: TodayPlan, today: DateKey): Headline {
         : `${daysHe(pace.days)} מאחור`;
   if (plan.saturday) {
     const behind = pace?.kind === 'behind' || pace?.kind === 'far-behind';
-    return { tone: 'soft', title: 'שבת – רק מילים היום', body: behind ? undefined : paceTitle };
+    return { title: 'שבת – רק מילים היום', body: behind ? undefined : paceTitle };
   }
   if (pace?.kind === 'far-behind') {
     return {
-      tone: 'calm',
       title: 'בואי נתמקד בהיום',
       body: `הפער מול התוכנית המקורית הוא ${daysHe(pace.days)}, וזה בסדר גמור. היעד היומי כבר מתחשב בזה ומתפזר על הימים שנשארו. מספיק לעשות את מה שמופיע היום.`,
     };
   }
-  if (pace?.kind === 'behind') return { tone: 'calm', title: paceTitle, body: 'היעד של היום כבר מתחשב בזה.' };
-  return { tone: 'good', title: paceTitle };
+  if (pace?.kind === 'behind') return { title: paceTitle, body: 'היעד של היום כבר מתחשב בזה.' };
+  return { title: paceTitle };
 }
 
-export function PaceCard({ plan, today }: { plan: TodayPlan; today: DateKey }) {
+function eyebrow(plan: TodayPlan): string {
+  if (plan.mode === 'before') return 'לפני ההתחלה';
+  if (plan.mode === 'review') return 'ימי חזרה';
+  if (plan.mode === 'course') return 'הקורס התחיל';
+  return plan.saturday ? 'שבת · יום קל' : '';
+}
+
+interface Props {
+  plan: TodayPlan;
+  today: DateKey;
+  activity: ActivityInput;
+}
+
+/** ראש מסך "היום": מסלול הימים, כותרת המצב והספירה לאחור */
+export function PaceCard({ plan, today, activity }: Props) {
   const h = headline(plan, today);
+  const dayNo = studyDayNumber(today);
   const countdown =
-    plan.daysToCourse > 0 ? `עוד ${daysHe(plan.daysToCourse)} לקורס` : plan.mode === 'course' ? 'הקורס התחיל' : 'היום הקורס מתחיל';
+    plan.daysToCourse > 0 ? `עוד ${daysHe(plan.daysToCourse)} לקורס` : plan.mode === 'course' ? '' : 'היום הקורס מתחיל';
   return (
-    <section className={`card pace pace-${h.tone}`} aria-live="polite">
-      <div className="pace-top">
-        <span className="chip">{countdown}</span>
+    <section className="hero" aria-live="polite">
+      <div className="hero-top">
+        <span className="eyebrow">
+          {dayNo ? withNums(`יום לימוד ${dayNo.n} מתוך ${dayNo.of}`) : eyebrow(plan)}
+        </span>
+        {countdown && <span className="eyebrow">{withNums(countdown)}</span>}
       </div>
-      <h1 className="pace-title">{h.title}</h1>
-      {h.body && <p className="pace-body">{h.body}</p>}
+      <DayTrack cells={buildTrack(today, activity)} today={today} />
+      <h1 className="hero-title">
+        <mark>{withNums(h.title)}</mark>
+      </h1>
+      {h.body && <p className="hero-body">{h.body}</p>}
       {plan.mode === 'study' && !plan.allDone && !plan.saturday && (
-        <p className="pace-meta">
-          נשארו {daysHe(plan.remainingStudyDays)} ללימוד עד {formatDateHe(DATES.mathEnd)}
+        <p className="hero-meta">
+          {withNums(`נשארו ${daysHe(plan.remainingStudyDays)} ללימוד עד ${formatDateHe(DATES.mathEnd)}`)}
         </p>
       )}
     </section>

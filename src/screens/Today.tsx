@@ -1,8 +1,10 @@
 import { ChapterList } from '../components/ChapterList';
 import { MathCard } from '../components/MathCard';
+import { withNums } from '../components/Num';
 import { MessageCard } from '../components/MessageCard';
 import { PaceCard } from '../components/PaceCard';
 import { TextCard } from '../components/TextCard';
+import { Sheet } from '../components/Sheet';
 import { WordsCard } from '../components/WordsCard';
 import type { DateKey } from '../lib/dates';
 import { formatDayHe } from '../lib/dates';
@@ -28,8 +30,8 @@ export function TodayScreen({ state, today, readOnly, mutate, message }: Props) 
 
   return (
     <div className="screen">
-      <p className="date-line">{formatDayHe(today)}</p>
-      <PaceCard plan={plan} today={today} />
+      <p className="date-line">{withNums(formatDayHe(today))}</p>
+      <PaceCard plan={plan} today={today} activity={state} />
       <MessageCard message={message} />
 
       {showDaily && (
@@ -53,11 +55,7 @@ export function TodayScreen({ state, today, readOnly, mutate, message }: Props) 
       )}
 
       {plan.mode === 'review' && (
-        <section className="card">
-          <div className="card-head">
-            <h2>חזרה</h2>
-            <span className="counter">{roundsDone(rounds) >= 1 ? 'מילים ✓' : 'לא לשכוח מילים'}</span>
-          </div>
+        <Sheet title="חזרה" aside={roundsDone(rounds) >= 1 ? 'מילים ✓' : 'לא לשכוח מילים'}>
           <ChapterList
             items={reviewOrder(CHAPTER_IDS, state.done)}
             done={state.done}
@@ -66,7 +64,7 @@ export function TodayScreen({ state, today, readOnly, mutate, message }: Props) 
             onTogglePart={(key) => mutate((s) => togglePart(s, key, today))}
             onToggleReviewed={(id) => mutate((s) => toggleReviewed(s, id, today))}
           />
-        </section>
+        </Sheet>
       )}
 
       {showText && (

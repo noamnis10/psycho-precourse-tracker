@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Sheet } from '../components/Sheet';
 import { formatDateHe, todayKey } from '../lib/dates';
 import { postMessage, hasBackend, type Message } from '../lib/supabase';
 
@@ -35,18 +36,16 @@ export function EncourageScreen({ planId, messages, onSent }: Props) {
   if (!hasBackend) {
     return (
       <div className="screen">
-        <section className="card">
-          <h2>שליחת עידוד</h2>
+        <Sheet title="שליחת עידוד">
           <p className="hint">האתר עדיין לא מחובר לשרת, ולכן אי אפשר לשלוח הודעות.</p>
-        </section>
+        </Sheet>
       </div>
     );
   }
 
   return (
     <div className="screen">
-      <section className="card">
-        <h2>שליחת עידוד</h2>
+      <Sheet title="שליחת עידוד">
         <label className="field">
           <span className="sr-only">הודעה</span>
           <textarea
@@ -65,20 +64,19 @@ export function EncourageScreen({ planId, messages, onSent }: Props) {
             {note.text}
           </p>
         )}
-      </section>
+      </Sheet>
 
       {messages.length > 0 && (
-        <section className="card">
-          <h2>הודעות אחרונות</h2>
+        <Sheet title="הודעות אחרונות">
           <ul className="sent">
             {messages.map((m) => (
               <li key={m.id}>
                 <p>{m.body}</p>
-                <span className="hint">{formatDateHe(todayKey(new Date(m.created_at)))}</span>
+                <span className="hint num">{formatDateHe(todayKey(new Date(m.created_at)))}</span>
               </li>
             ))}
           </ul>
-        </section>
+        </Sheet>
       )}
     </div>
   );
