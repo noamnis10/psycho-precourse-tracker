@@ -29,9 +29,8 @@ DTSTART;TZID=Asia/Jerusalem:20261208T080000
 DTEND;TZID=Asia/Jerusalem:20261208T081500
 RRULE:FREQ=DAILY;UNTIL=20270123T215959Z
 SUMMARY:הגיע הזמן ללמוד מילים 📚
-DESCRIPTION:הגיע הזמן ללמוד מילים 📚\nhttps://noamnis10
- .github.io/psycho-precourse-tracker/
-URL:https://noamnis10.github.io/psycho-precourse-tracker/
+DESCRIPTION:הגיע הזמן ללמוד מילים 📚\nלפתוח את 
+ האפליקציה מהמסך הבית
 TRANSP:TRANSPARENT
 BEGIN:VALARM
 ACTION:DISPLAY
@@ -46,9 +45,8 @@ DTSTART;TZID=Asia/Jerusalem:20261208T130000
 DTEND;TZID=Asia/Jerusalem:20261208T131500
 RRULE:FREQ=DAILY;UNTIL=20270123T215959Z
 SUMMARY:הגיע הזמן ללמוד מילים 📚
-DESCRIPTION:הגיע הזמן ללמוד מילים 📚\nhttps://noamnis10
- .github.io/psycho-precourse-tracker/
-URL:https://noamnis10.github.io/psycho-precourse-tracker/
+DESCRIPTION:הגיע הזמן ללמוד מילים 📚\nלפתוח את 
+ האפליקציה מהמסך הבית
 TRANSP:TRANSPARENT
 BEGIN:VALARM
 ACTION:DISPLAY
@@ -63,9 +61,8 @@ DTSTART;TZID=Asia/Jerusalem:20261208T170000
 DTEND;TZID=Asia/Jerusalem:20261208T171500
 RRULE:FREQ=DAILY;UNTIL=20270123T215959Z
 SUMMARY:הגיע הזמן ללמוד מילים 📚
-DESCRIPTION:הגיע הזמן ללמוד מילים 📚\nhttps://noamnis10
- .github.io/psycho-precourse-tracker/
-URL:https://noamnis10.github.io/psycho-precourse-tracker/
+DESCRIPTION:הגיע הזמן ללמוד מילים 📚\nלפתוח את 
+ האפליקציה מהמסך הבית
 TRANSP:TRANSPARENT
 BEGIN:VALARM
 ACTION:DISPLAY
@@ -80,9 +77,8 @@ DTSTART;TZID=Asia/Jerusalem:20261208T210000
 DTEND;TZID=Asia/Jerusalem:20261208T211500
 RRULE:FREQ=DAILY;UNTIL=20270123T215959Z
 SUMMARY:הגיע הזמן ללמוד מילים 📚
-DESCRIPTION:הגיע הזמן ללמוד מילים 📚\nhttps://noamnis10
- .github.io/psycho-precourse-tracker/
-URL:https://noamnis10.github.io/psycho-precourse-tracker/
+DESCRIPTION:הגיע הזמן ללמוד מילים 📚\nלפתוח את 
+ האפליקציה מהמסך הבית
 TRANSP:TRANSPARENT
 BEGIN:VALARM
 ACTION:DISPLAY
@@ -98,8 +94,7 @@ DTEND;TZID=Asia/Jerusalem:20261208T181500
 RRULE:FREQ=WEEKLY;BYDAY=SU,MO,TU,WE,TH,FR;UNTIL=20270123T215959Z
 SUMMARY:זמן מתמטיקה – תבדקי מה היעד של היום
 DESCRIPTION:זמן מתמטיקה – תבדקי מה היעד של היו
- ם\nhttps://noamnis10.github.io/psycho-precourse-tracker/
-URL:https://noamnis10.github.io/psycho-precourse-tracker/
+ ם\nלפתוח את האפליקציה מהמסך הבית
 TRANSP:TRANSPARENT
 BEGIN:VALARM
 ACTION:DISPLAY
@@ -115,9 +110,8 @@ DTSTART;TZID=Asia/Jerusalem:20261208T200000
 DTEND;TZID=Asia/Jerusalem:20261208T201500
 RRULE:FREQ=WEEKLY;BYDAY=SU,MO,TU,WE,TH,FR;UNTIL=20270123T215959Z
 SUMMARY:טקסט בעברית
-DESCRIPTION:טקסט בעברית\nhttps://noamnis10.github.io/psycho-preco
- urse-tracker/
-URL:https://noamnis10.github.io/psycho-precourse-tracker/
+DESCRIPTION:טקסט בעברית\nלפתוח את האפליקציה מה
+ מסך הבית
 TRANSP:TRANSPARENT
 BEGIN:VALARM
 ACTION:DISPLAY

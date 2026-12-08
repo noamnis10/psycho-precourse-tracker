@@ -41,6 +41,19 @@ describe('reminders.ics', () => {
   });
 });
 
+describe('ICS בלי קישור (מצב מקומי)', () => {
+  const plain = buildIcs({});
+  it('אין שדה URL, והתיאור מפנה לאפליקציה שבמסך הבית', () => {
+    expect(plain).not.toMatch(/^URL:/m);
+    expect(plain.replace(/\r\n /g, '')).toContain('לפתוח את האפליקציה מהמסך הבית');
+    expect(plain).not.toContain('http');
+  });
+  it('שאר המבנה זהה: 6 אירועים עם התראה', () => {
+    expect((plain.match(/BEGIN:VEVENT/g) ?? []).length).toBe(6);
+    expect((plain.match(/TRIGGER:PT0S/g) ?? []).length).toBe(6);
+  });
+});
+
 describe('עזרי ICS', () => {
   it('קיפול לא חותך תו עברי באמצע ושומר על התוכן', () => {
     const long = 'SUMMARY:' + 'שלום עולם '.repeat(20);

@@ -75,8 +75,8 @@ interface EventSpec {
   rrule: string;
 }
 
-function vevent(e: EventSpec, siteUrl: string): string[] {
-  const description = `${e.summary}\n${siteUrl}`;
+function vevent(e: EventSpec, siteUrl?: string): string[] {
+  const description = siteUrl ? `${e.summary}\n${siteUrl}` : `${e.summary}\nלפתוח את האפליקציה מהמסך הבית`;
   return [
     'BEGIN:VEVENT',
     `UID:${e.uid}@psycho-precourse-tracker`,
@@ -86,7 +86,7 @@ function vevent(e: EventSpec, siteUrl: string): string[] {
     `RRULE:${e.rrule}`,
     `SUMMARY:${escapeText(e.summary)}`,
     `DESCRIPTION:${escapeText(description)}`,
-    `URL:${siteUrl}`,
+    ...(siteUrl ? [`URL:${siteUrl}`] : []),
     'TRANSP:TRANSPARENT',
     'BEGIN:VALARM',
     'ACTION:DISPLAY',
@@ -98,8 +98,12 @@ function vevent(e: EventSpec, siteUrl: string): string[] {
 }
 
 export interface IcsOptions {
-  /** הקישור שייפתח מהתזכורת (אפשר עם ?plan=...) */
-  siteUrl: string;
+  /**
+   * הקישור שייפתח מהתזכורת, עם ?plan=... בלבד.
+   * בלי קישור אישי אין URL באירוע: ב-iOS קישור נפתח ב-Safari, שהאחסון שלו נפרד מהאפליקציה שבמסך הבית,
+   * ולכן היא הייתה רואה אפליקציה ריקה. עם plan ההתקדמות מסתנכרנת בין שניהם.
+   */
+  siteUrl?: string;
   times?: { words: readonly string[]; math: string; text: string };
 }
 
@@ -139,7 +143,7 @@ export function buildIcs({ siteUrl, times = REMINDER_TIMES }: IcsOptions): strin
 }
 
 /** מוריד את הקובץ מהדפדפן (עובד ב-Safari: נפתח חלון "הוספה ללוח שנה") */
-export function downloadIcs(siteUrl: string): void {
+export function downloadIcs(siteUrl?: string): void {
   const blob = new Blob([buildIcs({ siteUrl })], { type: 'text/calendar;charset=utf-8' });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');

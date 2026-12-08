@@ -62,13 +62,18 @@ export function ProgressScreen({ state, today, planId, mutate }: Props) {
         <p className="hint">
           מוסיפה ללוח השנה אירועים חוזרים עם התראה. כדאי לפתוח את הכפתור מ־Safari. אחרי ההוספה לבחור בלוח שנה ייעודי כדי שיהיה קל למחוק.
         </p>
-        {/* עם קישור אישי: הקישור שבתוך האירוע פותח את התוכנית שלה. בלי קישור אישי: האתר הכללי */}
-        <button type="button" className="btn" onClick={() => downloadIcs(planId === LOCAL_PLAN ? SITE_URL : `${SITE_URL}?plan=${planId}`)}>
+        {/* קישור בתוך האירוע רק עם plan אישי (מסונכרן בין Safari למסך הבית). ראו ics.ts */}
+        <button type="button" className="btn" onClick={() => downloadIcs(planId === LOCAL_PLAN ? undefined : `${SITE_URL}?plan=${planId}`)}>
           הוסף תזכורות לאייפון
         </button>
         <p className="hint">
           אם הכפתור לא עובד, <a href={`${import.meta.env.BASE_URL}reminders.ics`}>אפשר להוריד את הקובץ הכללי</a>.
         </p>
+        {planId === LOCAL_PLAN && (
+          <p className="hint">
+            ההתקדמות נשמרת בנפרד ב־Safari ובאפליקציה שבמסך הבית. אחרי שהוספת למסך הבית, כדאי להשתמש רק באייקון.
+          </p>
+        )}
       </Sheet>
     </div>
   );
