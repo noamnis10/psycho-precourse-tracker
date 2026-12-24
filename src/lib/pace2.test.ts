@@ -130,12 +130,30 @@ describe('"פרק ביום": מילוי הרשימה עד תקרה', () => {
     expect(Math.max(...simulate().lags.map(Math.abs))).toBeLessThan(0.5);
   });
 
-  it('מאחור ביחס ללוז: מפספסת 3 ימים ← "3 ימים מאחור", והרשימה ממשיכה מאיפה שהיא עצרה', () => {
-    const done: DoneMap = { '1:study': '2026-12-08' };
-    const plan = computeToday({ today: '2026-12-11', parts: real, done, dates });
+  it('מפספסת כמה ימים אבל עדיין תסיים עד 10.1 ← "בקצב", והרשימה ממשיכה מאיפה שהיא עצרה', () => {
+    const plan = computeToday({ today: '2026-12-11', parts: real, done: { '1:study': '2026-12-08' }, dates });
     expect(plan.targetParts.map((p) => p.key)).toEqual(['1:practice']);
-    expect(plan.pace?.kind).toBe('behind');
-    expect(plan.pace?.days).toBe(2); // 3 ימי לימוד עברו, יום אחד הושלם
+    expect(plan.pace?.kind).toBe('on');
+  });
+
+  it('"מאחור" רק אחרי שנגמר המרווח (6 ימי לימוד), וסופר רק את מה שמעבר לו', () => {
+    // 8.12 נעשה, ואז הפסקה. 17.12: עברו 8 ימי לימוד, 7 בלי עבודה ← יום אחד מעבר למרווח
+    const at = (today: string) => computeToday({ today, parts: real, done: { '1:study': '2026-12-08' }, dates }).pace;
+    expect(at('2026-12-16')?.kind).toBe('on');
+    expect(at('2026-12-17')).toMatchObject({ kind: 'behind', days: 1 });
+    expect(at('2026-12-18')).toMatchObject({ kind: 'behind', days: 2 });
+  });
+
+  it('הודעת "בקצב"/"מאחור" תואמת לתחזית מול 10.1 (עד יום אחד של עיגול)', () => {
+    for (let d = dates.start; d <= '2027-01-10'; d = addDays(d, 1)) {
+      for (let m = 0; m < real.length; m++) {
+        const done: DoneMap = Object.fromEntries(real.slice(0, m).map((p) => [p.key, addDays(d, -1)]));
+        const plan = computeToday({ today: d, parts: real, done, dates });
+        const behind = plan.pace?.kind === 'behind' || plan.pace?.kind === 'far-behind';
+        if (behind) expect(plan.projectedEnd! > '2027-01-10', `${d} ${m}`).toBe(true);
+        else expect(plan.projectedEnd! <= '2027-01-11', `${d} ${m}`).toBe(true);
+      }
+    }
   });
 
   it('לפני הלוז: מי שעשתה יותר מהיום האידיאלי נחשבת "לפני"', () => {

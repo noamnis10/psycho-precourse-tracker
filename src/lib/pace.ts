@@ -1,4 +1,4 @@
-import { DAY_CAPACITY, DATES, FAR_BEHIND_DAYS } from '../config/plan';
+import { DAY_CAPACITY, DATES, FAR_BEHIND_DAYS, PACE_TARGET } from '../config/plan';
 import { addDays, diffDays, isSaturday, studyDaysBetween, type DateKey } from './dates';
 import { totalWeight, type Part } from './weights';
 
@@ -173,9 +173,12 @@ export function computePace(
     // מול הלוז האידיאלי: כמה ימים של הלוז הושלמו בפועל לעומת כמה ימי לימוד עברו.
     // שיעור היום עצמו לא נחשב פיגור עד שהוא נעשה: מה שהושלם היום מקטין פער רק מעבר ליום האידיאלי של היום.
     const days = idealDays(parts, dates);
-    const k = Math.min(studyDaysBefore, days.length);
+    // מרווח: ימי הלימוד שבין סוף הלוז המושלם (3.1) לבין היעד (PACE_TARGET). פיגור נספר רק אחרי שהמרווח נגמר.
+    const slack = Math.max(0, studyDaysBetween(dates.start, PACE_TARGET) - days.length);
+    const k = Math.min(studyDaysBefore, days.length + slack);
     const quotaToday = isSaturday(today) ? 0 : (days[k] ?? 0);
-    lag = k - idealPosition(actualBefore + Math.max(0, doneToday - quotaToday), days);
+    const rawLag = k - idealPosition(actualBefore + Math.max(0, doneToday - quotaToday), days);
+    lag = rawLag > 0 ? Math.max(0, rawLag - slack) : rawLag;
   } else {
     // בלי נתוני עמודים: תוכנית ליניארית מתחילת התוכנית ועד סיום הכמותי (בלי שבתות)
     const studyDaysTotal = studyDaysBetween(dates.start, dates.mathEnd);

@@ -98,8 +98,12 @@ describe('איכות המאגר', () => {
 });
 
 describe('lagAtStartOfDay מול computeToday', () => {
-  it('בלי סימונים: הפער בתחילת היום שווה למד המצב (פיגור 3 ביום שישי 11.12)', () => {
-    expect(Math.round(lagAtStartOfDay('2026-12-11', PARTS, {}, dates))).toBe(3);
-    expect(computeToday({ today: '2026-12-11', parts: PARTS, done: {}, dates }).pace?.days).toBe(3);
+  it('הפער בתחילת היום שווה למד המצב: בתוך המרווח 0, ואחריו פיגור', () => {
+    for (const today of ['2026-12-11', '2026-12-18', '2026-12-24']) {
+      const lag = lagAtStartOfDay(today, PARTS, {}, dates);
+      expect(computeToday({ today, parts: PARTS, done: {}, dates }).pace?.days).toBe(Math.round(lag));
+    }
+    expect(lagAtStartOfDay('2026-12-11', PARTS, {}, dates)).toBe(0);
+    expect(lagAtStartOfDay('2026-12-24', PARTS, {}, dates)).toBeGreaterThan(3);
   });
 });

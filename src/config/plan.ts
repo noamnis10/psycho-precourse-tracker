@@ -82,6 +82,12 @@ export const WEIGHTS = {
  */
 export const DAY_CAPACITY = 30;
 
+/**
+ * היעד לסיום הכמותי שמולו נמדד מד המצב. כל עוד אפשר לסיים עד אליו בקצב של פרק ביום, היא "בקצב".
+ * משפיע רק על ההודעה: לא על הרשימה היומית, לא על הסימונים ולא על מסלול הימים (המועד האחרון נשאר DATES.mathEnd).
+ */
+export const PACE_TARGET = '2027-01-10';
+
 /** מילים: סבבים ביום */
 export const WORDS_ROUNDS_PER_DAY = 4;
 export const WORDS_MINUTES_PER_ROUND = 15;
